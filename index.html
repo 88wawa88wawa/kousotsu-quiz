@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>高卒認定クイズ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      :root{
+        --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef3ee; --ink:#22302a; --ink-soft:#5a6b62;
+        --line:#d8e0d9; --teal:#0f766e; --teal-dark:#0b5a54; --amber:#d97706; --amber-bg:#fef3d8;
+        --good:#15803d; --good-bg:#e7f6ec; --bad:#b91c1c; --bad-bg:#fdecec;
+        --gold:#b45309; --shadow:0 2px 10px rgba(34,48,42,.08);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#161c1a; --surface:#212a27; --surface2:#2a3531;
+          --ink:#e9efec; --ink-soft:#a7b8b0; --line:#3a4742; --teal:#2dd4bf; --teal-dark:#5eead4;
+          --amber:#fbbf24; --amber-bg:#3a2f14; --good:#4ade80; --good-bg:#173325; --bad:#f87171; --bad-bg:#3a1d1d;
+          --gold:#fbbf24; --shadow:0 2px 10px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.65}
+      h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
+      .wrap{max-width:880px;margin:0 auto;padding:16px 16px 56px}
+      header.top{padding:20px 0 8px}
+      header.top h1{font-size:1.7rem;margin:0 0 4px;font-weight:900;letter-spacing:.02em}
+      header.top p.lead{margin:0;color:var(--ink-soft);font-size:.95rem}
+      .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+      .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.88rem;box-shadow:var(--shadow)}
+      .chip b{color:var(--teal);font-size:1.02rem}
+      .chip.ticket b{color:var(--gold)}
+      nav.tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+      nav.tabs button{flex:1 1 30%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer;padding:8px}
+      nav.tabs button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+      @media (prefers-color-scheme: dark){ nav.tabs button[aria-selected="true"]{color:#0b1512} }
+      section.view{display:none}
+      section.view.active{display:block}
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+      .card h2{margin:0 0 10px;font-size:1.15rem}
+      .subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+      .subj{border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px;cursor:pointer;text-align:left;color:var(--ink);min-height:64px}
+      .subj .nm{font-weight:900;font-size:1.05rem;display:block}
+      .subj .lv{font-size:.8rem;color:var(--ink-soft)}
+      .subj[aria-pressed="true"]{border-color:var(--teal);background:var(--surface2)}
+      .lvlrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .lvlrow label{font-size:.9rem;font-weight:700}
+      select,input[type="text"]{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:8px 10px;font-size:1rem}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;font-size:1rem;padding:10px 20px;cursor:pointer;min-height:46px}
+      @media (prefers-color-scheme: dark){ .btn{color:#0b1512} }
+      .btn.sub{background:var(--surface);color:var(--teal);border-color:var(--line)}
+      .btn.gold{background:var(--amber);border-color:var(--amber);color:#fff}
+      .btn:disabled{opacity:.45;cursor:not-allowed}
+      .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .qmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+      .badge{font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--surface2);border:1px solid var(--line)}
+      .badge.lv{background:var(--amber-bg);color:var(--gold);border-color:transparent}
+      .qtext{font-size:1.18rem;font-weight:700;margin:4px 0 16px;white-space:pre-wrap}
+      .choices{display:grid;gap:10px}
+      .choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:1.02rem;cursor:pointer;min-height:52px}
+      .choice .key{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.9rem}
+      .choice:hover{border-color:var(--teal)}
+      .choice.correct{border-color:var(--good);background:var(--good-bg)}
+      .choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+      .choice:disabled{cursor:default;opacity:.92}
+      .result{display:none;border-radius:12px;padding:14px;margin-top:16px}
+      .result.show{display:block}
+      .result.ok{background:var(--good-bg);border:1px solid var(--good)}
+      .result.ng{background:var(--bad-bg);border:1px solid var(--bad)}
+      .result .ttl{font-weight:900;font-size:1.08rem;margin-bottom:4px}
+      .result.ok .ttl{color:var(--good)} .result.ng .ttl{color:var(--bad)}
+      .result p{margin:4px 0}
+      .tools{display:grid;gap:16px}
+      @media (min-width:720px){ .tools{grid-template-columns:1fr 1fr} }
+      canvas#memoCanvas{width:100%;height:220px;background:
+        repeating-linear-gradient(to bottom, transparent 0 27px, var(--line) 27px 28px), var(--surface);
+        border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:crosshair}
+      textarea#memoText{width:100%;min-height:70px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px;font-size:1rem;font-family:inherit}
+      .calc{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
+      .calc .disp{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-height:52px;padding:8px 12px;font-size:1.35rem;text-align:right;font-weight:700;word-break:break-all;margin-bottom:10px}
+      .calc .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+      .calc .keys button{min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.05rem;font-weight:700;cursor:pointer}
+      .calc .keys button.op{background:var(--amber-bg);color:var(--gold)}
+      .calc .keys button.eq{background:var(--teal);color:#fff;border-color:var(--teal)}
+      @media (prefers-color-scheme: dark){ .calc .keys button.eq{color:#0b1512} }
+      .gachaStage{text-align:center;padding:10px 0}
+      .gachaResult{display:none;margin:16px auto 4px;max-width:340px;border-radius:14px;padding:20px;border:2px solid var(--gold);background:var(--amber-bg)}
+      .gachaResult.show{display:block;animation:pop .35s ease}
+      @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+      @media (prefers-reduced-motion: reduce){ .gachaResult.show{animation:none} }
+      .gachaResult .item{font-size:1.3rem;font-weight:900}
+      .gachaResult .rare{font-weight:900;color:var(--gold);letter-spacing:.15em}
+      .collection{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+      .colItem{border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;background:var(--surface)}
+      .colItem .ic{margin:0 auto 6px;width:44px;height:44px}
+      .colItem .nm{font-size:.85rem;font-weight:700;line-height:1.4}
+      .colItem .ct{font-size:.78rem;color:var(--ink-soft)}
+      .colItem.locked{opacity:.45}
+      .colItem.locked .nm{color:var(--ink-soft)}
+      .bar{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;border:1px solid var(--line)}
+      .bar > div{height:100%;background:var(--teal);width:0%}
+      .statRow{margin-bottom:14px}
+      .statRow .hd{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:5px}
+      .note{font-size:.88rem;color:var(--ink-soft)}
+      .encourage{background:var(--amber-bg);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-bottom:16px}
+      input[type="file"]{max-width:100%}
+      .danger{border-color:var(--bad);color:var(--bad);background:var(--surface)}
+
+      .syncBanner{display:none;border-radius:12px;padding:12px 14px;margin:14px 0 0;font-size:.93rem}
+      .syncBanner.show{display:block}
+      .syncBanner.ok{background:var(--good-bg);border:1px solid var(--good)}
+      .syncBanner.ng{background:var(--bad-bg);border:1px solid var(--bad)}
+      .syncBanner.info{background:var(--amber-bg);border:1px solid var(--gold)}
+      .field{margin-top:12px}
+      .field label{display:block;font-size:.9rem;font-weight:700;margin-bottom:5px}
+      .field input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:9px 10px;font-size:1rem}
+      .field input[readonly]{background:var(--surface2);color:var(--ink-soft)}
+      .acctBadge{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--amber-bg);color:var(--gold);margin-left:8px}
+      .connStatus{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+      .connStatus .st{font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface2);word-break:break-all}
+      .connStatus .st b{color:var(--teal)}
+      .connStatus .st b.missing{color:var(--bad)}
+      .errText{color:var(--bad);font-size:.9rem;min-height:1.2em}
+      .okText{color:var(--good);font-size:.9rem;min-height:1.2em}
+      footer{color:var(--ink-soft);font-size:.82rem;text-align:center;margin-top:28px}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>高卒認定クイズ</h1>
+        <p class="lead">小・中学校の復習から少しずつステップアップして、高卒認定試験レベルを目指す問題集です。あせらず、1問ずつで大丈夫です。</p>
+        <div class="chips" aria-live="polite">
+          <span class="chip">解いた問題 <b id="chipTotal">0</b> 問</span>
+          <span class="chip">正解 <b id="chipCorrect">0</b> 問</span>
+          <span class="chip">正解率 <b id="chipRate">—</b></span>
+          <span class="chip ticket">ガチャチケット <b id="chipTicket">0</b> 枚</span>
+        </div>
+      </header>
+
+      <div class="syncBanner" id="syncBanner" role="status"></div>
+
+      <div class="card" id="connectionCard" style="margin-top:16px">
+        <h2>接続とログイン</h2>
+        <div class="connStatus" aria-live="polite">
+          <span class="st">接続先：<b id="statusUrl">—</b></span>
+          <span class="st">anonキー：<b id="statusKey">未保存</b></span>
+          <span class="st">状態：<b id="statusLogin">未ログイン</b></span>
+        </div>
+
+        <div id="setupArea">
+          <p class="note" style="margin-top:0">最初に一度だけ、Supabaseの接続設定を入れてください。Project URLは入力済みです。anonキー（publishableキー）を貼って保存すると、このブラウザにだけ保存されます。service_roleキーは絶対に入れないでください。</p>
+          <div class="field">
+            <label for="sbUrl">Project URL</label>
+            <input type="text" id="sbUrl" value="https://yhafveoavkumrhgwvbnx.supabase.co" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="sbAnonKey">anonキー（publishableキー）</label>
+            <input type="password" id="sbAnonKey" placeholder="sb_publishable_ から始まるキー" autocomplete="off" />
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="saveKeyBtn" type="button">接続設定を保存する</button>
+          </div>
+          <p class="errText" id="setupMsg" role="status"></p>
+        </div>
+
+        <div id="shareArea" hidden>
+          <p class="note" style="margin-top:0"><b>LINEで送る用リンク：</b>このリンクを学習者に送ると、開いた人はanonキーを入れ直さずにログイン画面へ進めます（鍵はリンクの # 以後にだけ入っています）。</p>
+          <div class="field">
+            <label for="shareBase">このページの公開URL</label>
+            <input type="text" id="shareBase" placeholder="Museの共有ボタンで得た、このページのリンクを貼ってください" autocomplete="off" />
+          </div>
+          <p class="note">公開URLを貼ると、下に鍵付きの共有リンクが組み立てられます。公開URLが未入力のときは、鍵の断片（#sbkey=…）だけが表示されるので、このページのアドレスの末尾に付けて送ってください。</p>
+          <div class="field">
+            <label for="shareLink">共有リンク</label>
+            <input type="text" id="shareLink" readonly />
+          </div>
+          <div class="btnrow">
+            <button class="btn sub" id="copyShareBtn" type="button">リンクをコピーする</button>
+            <button class="btn sub" id="changeKeyBtn" type="button">接続設定を入れ直す</button>
+          </div>
+          <p class="okText" id="shareMsg" role="status"></p>
+        </div>
+
+        <div id="loginArea" hidden>
+          <p class="note" style="margin-top:0">発行されたIDとパスワードでログインしてください。進み具合はこのIDに結びつけてサーバーへ保存されます。<br />IDは「@quiz.local」を付けずに、発行されたIDだけを入れてください。うっかりメールアドレス全体（…@quiz.local）を入れても、二重にはならないようにしてあります。</p>
+          <div class="field">
+            <label for="loginId">ID</label>
+            <input type="text" id="loginId" placeholder="例：あなたのID" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="loginPass">パスワード</label>
+            <input type="password" id="loginPass" placeholder="パスワード" autocomplete="current-password" />
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="loginBtn" type="button">ログインする</button>
+          </div>
+          <p class="errText" id="loginMsg" role="status"></p>
+        </div>
+
+        <div id="accountArea" hidden>
+          <p style="margin:0">ログイン中：<b id="accountInfo"></b><span class="acctBadge" id="accountRole"></span></p>
+          <p class="note" id="accountNote">進み具合は回答するたびにサーバーへ保存されます。</p>
+          <div class="btnrow">
+            <button class="btn sub" id="reloadServerBtn" type="button">サーバーから読み直す</button>
+            <button class="btn sub" id="logoutBtn" type="button">ログアウトする</button>
+          </div>
+        </div>
+      </div>
+
+
+      <nav class="tabs" id="mainTabs" role="tablist" aria-label="画面切り替え">
+        <button role="tab" id="tab-quiz" aria-selected="true" data-view="view-quiz">クイズ</button>
+        <button role="tab" id="tab-gacha" aria-selected="false" data-view="view-gacha">ガチャ・図鑑</button>
+        <button role="tab" id="tab-data" aria-selected="false" data-view="view-data">進み具合・保存</button>
+      </nav>
+
+      <!-- ===== クイズ ===== -->
+      <section class="view active" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+        <div class="encourage" id="encourageBox">まずは得意そうな科目から。まちがえても、それが次に進むヒントになります。</div>
+
+        <div class="card" id="setupCard">
+          <h2>科目を選ぼう</h2>
+          <div class="subjects" id="subjectGrid"></div>
+          <div class="lvlrow">
+            <label for="levelSelect">レベル</label>
+            <select id="levelSelect">
+              <option value="auto">おまかせ（理解度で自動調整）</option>
+              <option value="1">Lv.1 小学校の復習</option>
+              <option value="2">Lv.2 中学1〜2年</option>
+              <option value="3">Lv.3 中学3年</option>
+              <option value="4">Lv.4 高卒認定レベル</option>
+            </select>
+          </div>
+          <div class="btnrow">
+            <button class="btn" id="startBtn" type="button">問題をはじめる</button>
+          </div>
+          <p class="note">「おまかせ」では、5問ごとの正解率を見て、よくできていれば次のレベルへ、苦戦していれば前のレベルに戻って復習します。</p>
+        </div>
+
+        <div class="card" id="questionCard" hidden>
+          <div class="qmeta">
+            <span class="badge" id="qSubject">数学</span>
+            <span class="badge lv" id="qLevel">Lv.1</span>
+            <span class="badge" id="qCount">1問目</span>
+          </div>
+          <p class="qtext" id="qText"></p>
+          <div class="choices" id="choiceBox"></div>
+          <div class="result" id="resultBox" role="status">
+            <div class="ttl" id="resultTitle"></div>
+            <p id="resultExplain"></p>
+            <div class="btnrow">
+              <button class="btn" id="nextBtn" type="button">次の問題へ</button>
+              <button class="btn sub" id="backBtn" type="button">科目を選び直す</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="toolsCard" hidden>
+          <h2>計算メモと電卓（数学のとき使えます）</h2>
+          <div class="tools">
+            <div>
+              <p class="note" style="margin-top:0">指やマウスで自由に書けるメモです。式の途中計算にどうぞ。</p>
+              <canvas id="memoCanvas" width="640" height="440" aria-label="手書きメモ欄"></canvas>
+              <div class="btnrow">
+                <button class="btn sub" id="memoClear" type="button">メモを消す</button>
+              </div>
+              <textarea id="memoText" placeholder="文字でメモしたいときはこちら（例：48+37 は 40+30=70、8+7=15…）" aria-label="文字メモ欄"></textarea>
+            </div>
+            <div class="calc" aria-label="電卓">
+              <div class="disp" id="calcDisp">0</div>
+              <div class="keys" id="calcKeys"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ガチャ・図鑑 ===== -->
+      <section class="view" id="view-gacha" role="tabpanel" aria-labelledby="tab-gacha">
+        <div class="card">
+          <h2>ごほうびガチャ</h2>
+          <p>正解が <b>5問</b> たまるごとに、チケットが1枚もらえます。集めたアイテムは図鑑に残ります。</p>
+          <div class="gachaStage">
+            <p>いまのチケット：<b id="gachaTicketCount">0</b> 枚</p>
+            <button class="btn gold" id="gachaBtn" type="button">ガチャを引く（チケット1枚）</button>
+            <div class="gachaResult" id="gachaResult" role="status">
+              <div class="rare" id="gachaRare"></div>
+              <div id="gachaIcon" style="margin:8px auto;width:64px;height:64px"></div>
+              <div class="item" id="gachaItem"></div>
+              <p class="note" id="gachaNote"></p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>コレクション図鑑</h2>
+          <p class="note" id="collectionSummary"></p>
+          <div class="collection" id="collectionGrid"></div>
+        </div>
+      </section>
+
+      <!-- ===== 進み具合・保存 ===== -->
+      <section class="view" id="view-data" role="tabpanel" aria-labelledby="tab-data">
+        <div class="card">
+          <h2>科目ごとの進み具合</h2>
+          <div id="statList"></div>
+        </div>
+        <div class="card">
+          <h2>バックアップ（予備）</h2>
+          <div class="lvlrow">
+            <label for="learnerName">学習者の名前・ID</label>
+            <input type="text" id="learnerName" placeholder="例：learner01" autocomplete="off" />
+          </div>
+          <p class="note"><b>保存について：</b>ログイン中は、進み具合がIDに結びついてサーバーへ自動で保存されます。サーバーへ保存できなかったときは、この端末の中にも控え（ローカルバックアップ）が残り、画面上部にそのことを表示します。下の書き出しは予備のバックアップです。ファイルがあれば、別のスマホやブラウザでも読み込んで続きから再開できます。</p>
+          <div class="btnrow">
+            <button class="btn" id="exportBtn" type="button">バックアップを書き出す（ダウンロード）</button>
+          </div>
+          <div class="lvlrow" style="margin-top:16px">
+            <label for="importFile">バックアップを読み込む</label>
+            <input type="file" id="importFile" accept="application/json,.json" />
+          </div>
+          <p class="note" id="importMsg" role="status"></p>
+          <div class="btnrow" style="margin-top:20px">
+            <button class="btn sub danger" id="resetBtn" type="button">記録をすべて消す</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>問題は高卒認定試験の出題範囲をもとに作ったオリジナル類題です。本番の過去問題は文部科学省のサイトで公開されています。</footer>
+    </div>
+
+    <script>
+    "use strict";
+    /* ---------- 問題データ（オリジナル類題） ---------- */
+    var QUESTIONS = [
+      /* 数学 Lv1 */
+      {s:"math",lv:1,q:"48 ＋ 37 はいくつですか。",c:["75","85","95","86"],a:1,e:"40＋30＝70、8＋7＝15。70＋15＝85 です。"},
+      {s:"math",lv:1,q:"分数 3/4 を小数で表すといくつですか。",c:["0.34","0.43","0.75","0.7"],a:2,e:"3÷4＝0.75 です。1/4＝0.25 と覚えると、3/4 はその3つ分ですね。"},
+      {s:"math",lv:1,q:"200 の 25% はいくつですか。",c:["25","40","50","75"],a:2,e:"25% は全体の 1/4 のことです。200÷4＝50 です。"},
+      {s:"math",lv:1,q:"底辺 6cm、高さ 4cm の三角形の面積は何 cm² ですか。",c:["10","12","20","24"],a:1,e:"三角形の面積は「底辺×高さ÷2」。6×4÷2＝12 cm² です。"},
+      /* 数学 Lv2 */
+      {s:"math",lv:2,q:"方程式 3x ＋ 5 ＝ 20 の解 x はいくつですか。",c:["3","4","5","6"],a:2,e:"3x＝20−5＝15。両辺を3で割って x＝5 です。"},
+      {s:"math",lv:2,q:"(−4) × (+3) の計算結果はいくつですか。",c:["−12","−7","7","12"],a:0,e:"マイナス×プラスはマイナスになります。4×3＝12 なので −12 です。"},
+      {s:"math",lv:2,q:"y ＝ 2x ＋ 1 で、x ＝ 3 のとき y はいくつですか。",c:["5","6","7","9"],a:2,e:"x に 3 を代入します。2×3＋1＝7 です。"},
+      {s:"math",lv:2,q:"連立方程式 x＋y＝10、x−y＝2 の解 x はいくつですか。",c:["4","5","6","8"],a:2,e:"2つの式を足すと 2x＝12 になるので x＝6 です（このとき y＝4）。"},
+      /* 数学 Lv3 */
+      {s:"math",lv:3,q:"方程式 x² − 5x ＋ 6 ＝ 0 の解のひとつはどれですか。",c:["1","2","4","6"],a:1,e:"x²−5x＋6 は (x−2)(x−3) と因数分解できるので、解は x＝2 と x＝3 です。"},
+      {s:"math",lv:3,q:"√9 の値はいくつですか。",c:["3","4.5","9","81"],a:0,e:"√9 は「2乗すると9になる正の数」です。3²＝9 なので √9＝3 です。"},
+      {s:"math",lv:3,q:"(x＋3)(x−3) を展開するとどうなりますか。",c:["x²＋9","x²−9","x²−6x−9","x²＋6x−9"],a:1,e:"(a＋b)(a−b)＝a²−b² の公式を使います。x²−3²＝x²−9 です。"},
+      {s:"math",lv:3,q:"直角三角形で、直角をはさむ2辺が 3 と 4 のとき、斜辺の長さはいくつですか。",c:["5","6","7","25"],a:0,e:"三平方の定理より、斜辺²＝3²＋4²＝25。よって斜辺＝5 です。"},
+      /* 数学 Lv4 */
+      {s:"math",lv:4,q:"2次関数 y ＝ x² − 4x ＋ 3 の最小値はいくつですか。",c:["−1","0","3","4"],a:0,e:"平方完成すると y＝(x−2)²−1。x＝2 のとき最小値 −1 をとります。"},
+      {s:"math",lv:4,q:"5人の中から2人の代表を選ぶ方法は何通りありますか。",c:["5通り","10通り","20通り","25通り"],a:1,e:"組み合わせは 5×4÷2＝10通り です。順番を区別しないのがポイントです。"},
+      {s:"math",lv:4,q:"sin 30° の値はいくつですか。",c:["1/2","√2/2","√3/2","1"],a:0,e:"30°・60°・90° の直角三角形の辺の比は 1：√3：2。sin30°＝1/2 です。"},
+      {s:"math",lv:4,q:"2³ × 2² を計算するといくつですか。",c:["16","24","32","64"],a:2,e:"同じ底の掛け算では指数を足します。2³⁺²＝2⁵＝32 です。"},
+      /* 国語 */
+      {s:"japanese",lv:1,q:"「早朝」の読み方として正しいものはどれですか。",c:["はやあさ","そうちょう","さちょう","そうあさ"],a:1,e:"「早朝」は「そうちょう」と読みます。朝早い時間のことです。"},
+      {s:"japanese",lv:1,q:"「明るい」の反対の意味の言葉はどれですか。",c:["楽しい","暗い","重い","静か"],a:1,e:"「明るい」の反対語は「暗い」です。"},
+      {s:"japanese",lv:2,q:"「曖昧」の読み方として正しいものはどれですか。",c:["あいまい","あいばい","おうまい","あいたい"],a:0,e:"「曖昧」は「あいまい」。はっきりしない様子を表します。"},
+      {s:"japanese",lv:2,q:"ことわざ「石の上にも三年」の意味として近いものはどれですか。",c:["石は3年で温まる","辛抱強く続ければ成果が出る","3年経てば忘れられる","急がば回れと同じ意味"],a:1,e:"冷たい石の上でも3年座り続ければ温まるように、根気よく続けることの大切さを表します。"},
+      {s:"japanese",lv:3,q:"「言う」の尊敬語として正しいものはどれですか。",c:["申す","ご覧になる","おっしゃる","なさる"],a:2,e:"目上の人が「言う」ことは「おっしゃる」と言います。「申す」は自分が言うときの謙譲語です。"},
+      {s:"japanese",lv:3,q:"次の文のうち、受身の文はどれですか。",c:["弟が本を読む","先生にほめられた","雨が降っている","鳥が空を飛ぶ"],a:1,e:"「ほめられた」は「〜られる」の形で、ほめる行為を受ける側からの文（受身）です。"},
+      {s:"japanese",lv:4,q:"「努力は必ず報われるとは限らない。＿＿、努力しなければ始まらない。」に入る接続詞として最も適切なものはどれですか。",c:["だから","しかし","つまり","たとえば"],a:1,e:"前と後ろは逆の方向の内容なので、逆接の「しかし」が入ります。"},
+      {s:"japanese",lv:4,q:"文章を読むとき「要旨」とは何のことですか。",c:["文章の文字数","筆者の言いたいことの中心","難しい言葉の意味","文章の題名"],a:1,e:"要旨は、文章全体で筆者が最も伝えたい内容の中心のことです。"},
+      /* 英語 */
+      {s:"english",lv:1,q:"「りんご」を英語で言うとどれですか。",c:["orange","apple","grape","peach"],a:1,e:"りんごは apple です。"},
+      {s:"english",lv:1,q:"I ___ a student. に入る言葉はどれですか。",c:["is","are","am","be"],a:2,e:"主語が I のときは am を使います。"},
+      {s:"english",lv:2,q:"go の過去形はどれですか。",c:["goed","gone","went","going"],a:2,e:"go の過去形は went、過去分詞は gone です。不規則変化なのでそのまま覚えましょう。"},
+      {s:"english",lv:2,q:"「〜より大きい」 bigger は何の比較級ですか。",c:["big","bag","beg","bug"],a:0,e:"big の比較級は bigger です。最後の文字を重ねて er をつけます。"},
+      {s:"english",lv:3,q:"She has ___ in Tokyo for five years. に入る言葉はどれですか。",c:["live","lives","lived","living"],a:2,e:"現在完了形は「have/has ＋ 過去分詞」。live の過去分詞は lived です。"},
+      {s:"english",lv:3,q:"This bag is ___ in Japan.（このかばんは日本で作られています）に入る言葉はどれですか。",c:["make","made","makes","making"],a:1,e:"受動態は「be動詞 ＋ 過去分詞」。make の過去分詞は made です。"},
+      {s:"english",lv:4,q:"He has lived here ___ 2020. に入る言葉はどれですか。",c:["for","since","from","until"],a:1,e:"現在完了で「〜以来」と起点を表すときは since を使います。期間を表す for と区別しましょう。"},
+      {s:"english",lv:4,q:"If it ___ tomorrow, we will stay home. に入る言葉はどれですか。",c:["rains","will rain","rained","raining"],a:0,e:"「もし〜なら」の if の中では、未来のことでも現在形を使います。よって rains です。"},
+      /* 理科 */
+      {s:"science",lv:1,q:"水が沸騰する温度は、およそ何℃ですか。",c:["50℃","80℃","100℃","120℃"],a:2,e:"水はおよそ100℃で沸騰します（気圧によって少し変わります）。"},
+      {s:"science",lv:1,q:"植物が光合成をするために必要なものはどれですか。",c:["月明かり","太陽の光","風","音"],a:1,e:"光合成には太陽の光、水、二酸化炭素が必要です。"},
+      {s:"science",lv:2,q:"酸性の水溶液に青色リトマス紙をつけると、紙は何色に変わりますか。",c:["赤色","黄色","緑色","変わらない"],a:0,e:"酸性では青色リトマス紙が赤色に変わります。アルカリ性では赤色が青色に変わります。"},
+      {s:"science",lv:2,q:"電流の大きさを表す単位はどれですか。",c:["ボルト（V）","アンペア（A）","オーム（Ω）","ワット（W）"],a:1,e:"電流はアンペア（A）、電圧はボルト（V）、抵抗はオーム（Ω）です。"},
+      {s:"science",lv:3,q:"力の大きさを表す単位はどれですか。",c:["ジュール","パスカル","ニュートン","ヘルツ"],a:2,e:"力の単位はニュートン（N）です。"},
+      {s:"science",lv:3,q:"ヒトの血液の中で、酸素を運ぶ成分はどれですか。",c:["血小板","白血球","赤血球","血しょう"],a:2,e:"赤血球に含まれるヘモグロビンが酸素を運びます。"},
+      {s:"science",lv:4,q:"地球温暖化の主な原因とされる気体はどれですか。",c:["酸素","窒素","二酸化炭素","水素"],a:2,e:"二酸化炭素などの温室効果ガスが増えることが、温暖化の主な原因とされています。"},
+      {s:"science",lv:4,q:"水分子 H₂O 1つに含まれる水素原子の数はいくつですか。",c:["1つ","2つ","3つ","0つ"],a:1,e:"H₂O の「2」は水素原子が2つあることを表します。酸素は1つです。"},
+      /* 社会 */
+      {s:"social",lv:1,q:"面積が最も大きい都道府県はどれですか。",c:["東京都","北海道","長野県","岩手県"],a:1,e:"北海道が最も大きく、日本の面積の約22%を占めます。"},
+      {s:"social",lv:1,q:"日本の首都はどこですか。",c:["京都","大阪","東京","名古屋"],a:2,e:"日本の首都は東京です。"},
+      {s:"social",lv:2,q:"江戸幕府を開いた人物は誰ですか。",c:["織田信長","豊臣秀吉","徳川家康","徳川慶喜"],a:2,e:"徳川家康が1603年に江戸幕府を開きました。慶喜は最後の将軍です。"},
+      {s:"social",lv:2,q:"国の政治の仕組みで、立法・行政・司法に権力を分ける考え方を何といいますか。",c:["三権分立","地方分権","議院内閣制","直接民主制"],a:0,e:"権力が一か所に集中しないよう、三つに分ける仕組みを三権分立といいます。"},
+      {s:"social",lv:3,q:"明治維新が始まったのは何年ですか。",c:["1603年","1868年","1945年","1989年"],a:1,e:"1868年に明治時代が始まり、近代化が進みました。"},
+      {s:"social",lv:3,q:"日本国憲法で保障される基本的人権に含まれないものはどれですか。",c:["自由権","社会権","参政権","徴兵の義務"],a:3,e:"基本的人権には自由権・平等権・社会権・参政権などがあります。「徴兵の義務」は人権ではありません。"},
+      {s:"social",lv:4,q:"商品の価格は、一般に需要と供給の関係で決まります。需要が増えて供給が変わらないとき、価格はどうなりやすいですか。",c:["下がる","上がる","必ず半分になる","変わらない"],a:1,e:"欲しい人が増えると品物の取り合いになり、価格は上がりやすくなります。"},
+      {s:"social",lv:4,q:"日本の国会は何院制ですか。",c:["一院制","二院制","三院制","四院制"],a:1,e:"衆議院と参議院の二院制です。それぞれ役割を持って法律などを審議します。"}
+    ];
+
+    var SUBJECTS = {
+      math:{name:"数学", icon:"✚"}, japanese:{name:"国語", icon:"あ"},
+      english:{name:"英語", icon:"Aa"}, science:{name:"理科", icon:"⚗"}, social:{name:"社会", icon:"🌏"}
+    };
+    var LEVEL_NAMES = {1:"Lv.1 小学校の復習",2:"Lv.2 中学1〜2年",3:"Lv.3 中学3年",4:"Lv.4 高卒認定レベル"};
+
+    /* ---------- ガチャアイテム ---------- */
+    function starSVG(color){return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 4l5.6 12.4L43 18l-10 9.2 2.8 13.3L24 33.8 12.2 40.5 15 27.2 5 18l13.4-1.6z" fill="'+color+'" stroke="rgba(0,0,0,.15)"/></svg>';}
+    var GACHA_ITEMS = [
+      {id:"local-01", name:"星のしおり", rare:"R", color:"#f59e0b"},
+      {id:"local-02", name:"羽のペン", rare:"R", color:"#38bdf8"},
+      {id:"local-03", name:"音符のオルゴール", rare:"R", color:"#34d399"},
+      {id:"local-04", name:"月のコンパス", rare:"R", color:"#a78bfa"},
+      {id:"local-05", name:"虹色リボン", rare:"R", color:"#fb7185"},
+      {id:"local-06", name:"小さな望遠鏡", rare:"R", color:"#94a3b8"},
+      {id:"local-07", name:"スポットライト", rare:"SR", color:"#facc15"},
+      {id:"local-08", name:"王冠ピンバッジ", rare:"SR", color:"#fbbf24"},
+      {id:"local-09", name:"合格お守り", rare:"SR", color:"#f87171"},
+      {id:"local-10", name:"金のトロフィー", rare:"SR", color:"#eab308"},
+      {id:"local-11", name:"伝説のマイク", rare:"SSR", color:"#f472b6"},
+      {id:"local-12", name:"大スターの星", rare:"SSR", color:"#fde047"}
+    ];
+
+    var activeGachaItems = GACHA_ITEMS;
+    /* ---------- 状態 ---------- */
+    function freshState(){
+      return {
+        learner:"",
+        total:0, correct:0, correctSinceTicket:0, tickets:0,
+        subjects:{}, collection:{}, seen:{}
+      };
+    }
+    var state = freshState();
+    Object.keys(SUBJECTS).forEach(function(k){
+      state.subjects[k] = {answered:0, correct:0, level:1, blockAnswered:0, blockCorrect:0, streak:0, bestStreak:0};
+    });
+    GACHA_ITEMS.forEach(function(it){ state.collection[it.name]=0; });
+
+    var currentSubject = "math";
+    var currentQuestion = null;
+    var currentQuestionId = "";
+    var answeredThisQuestion = false;
+    var sessionCount = 0;
+    var usedIds = {}; // 同じセッションで同じ問題の繰り返しを避ける
+
+    /* ---------- 画面部品 ---------- */
+    var $ = function(id){ return document.getElementById(id); };
+
+    function switchView(viewId){
+      document.querySelectorAll("section.view").forEach(function(v){ v.classList.toggle("active", v.id===viewId); });
+      document.querySelectorAll("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===viewId ? "true":"false"); });
+      if(viewId==="view-gacha"){ renderGacha(); }
+      if(viewId==="view-data"){ renderStats(); }
+    }
+    document.querySelectorAll("nav.tabs button").forEach(function(b){
+      b.addEventListener("click", function(){ switchView(b.dataset.view); });
+    });
+
+    function renderChips(){
+      $("chipTotal").textContent = state.total;
+      $("chipCorrect").textContent = state.correct;
+      $("chipRate").textContent = state.total ? Math.round(state.correct/state.total*100)+"%" : "—";
+      $("chipTicket").textContent = state.tickets;
+    }
+
+    function renderSubjects(){
+      var grid = $("subjectGrid"); grid.innerHTML = "";
+      Object.keys(SUBJECTS).forEach(function(k){
+        var st = state.subjects[k];
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "subj";
+        btn.setAttribute("aria-pressed", k===currentSubject ? "true":"false");
+        btn.innerHTML = '<span class="nm"></span><span class="lv"></span>';
+        btn.querySelector(".nm").textContent = SUBJECTS[k].name;
+        btn.querySelector(".lv").textContent = LEVEL_NAMES[st.level] + " ・ " + st.answered + "問解答";
+        btn.addEventListener("click", function(){ currentSubject = k; renderSubjects(); });
+        grid.appendChild(btn);
+      });
+    }
+
+    function pickQuestion(){
+      var mode = $("levelSelect").value;
+      var lv = mode==="auto" ? state.subjects[currentSubject].level : parseInt(mode,10);
+      var pool = QUESTIONS.map(function(q,i){return {q:q,i:i};}).filter(function(x){ return x.q.s===currentSubject && x.q.lv===lv; });
+      if(!pool.length){ pool = QUESTIONS.map(function(q,i){return {q:q,i:i};}).filter(function(x){ return x.q.s===currentSubject; }); }
+      var fresh = pool.filter(function(x){ return !usedIds[x.i]; });
+      if(!fresh.length){ pool.forEach(function(x){ delete usedIds[x.i]; }); fresh = pool; }
+      var pick = fresh[Math.floor(Math.random()*fresh.length)];
+      usedIds[pick.i] = true;
+      return {data:pick.q, level:pick.q.lv, id:pick.q.s + "-lv" + pick.q.lv + "-" + pick.i};
+    }
+
+    function showQuestion(){
+      var picked = pickQuestion();
+      currentQuestion = picked.data;
+      currentQuestionId = picked.id;
+      answeredThisQuestion = false;
+      sessionCount++;
+      $("setupCard").hidden = true;
+      $("questionCard").hidden = false;
+      $("toolsCard").hidden = currentSubject!=="math";
+      $("qSubject").textContent = SUBJECTS[currentSubject].name;
+      $("qLevel").textContent = LEVEL_NAMES[picked.level];
+      $("qCount").textContent = sessionCount + "問目";
+      $("qText").textContent = currentQuestion.q;
+      var box = $("choiceBox"); box.innerHTML = "";
+      var keys = ["A","B","C","D"];
+      // 選択肢の並びをシャッフルし、正解位置を記録する
+      var order = currentQuestion.c.map(function(_,i){return i;});
+      for(var i=order.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=order[i]; order[i]=order[j]; order[j]=t; }
+      order.forEach(function(origIdx, pos){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "choice";
+        b.innerHTML = '<span class="key">'+keys[pos]+'</span><span class="txt"></span>';
+        b.querySelector(".txt").textContent = currentQuestion.c[origIdx];
+        b.addEventListener("click", function(){ answer(b, origIdx); });
+        box.appendChild(b);
+      });
+      var rb = $("resultBox"); rb.className = "result"; rb.style.display="none";
+    }
+
+    function answer(btn, origIdx){
+      if(answeredThisQuestion) return;
+      answeredThisQuestion = true;
+      var st = state.subjects[currentSubject];
+      var isOk = origIdx === currentQuestion.a;
+      state.total++; st.answered++; st.blockAnswered++;
+      if(isOk){
+        state.correct++; st.correct++; st.blockCorrect++;
+        st.streak = (st.streak||0) + 1; if(st.streak > (st.bestStreak||0)) st.bestStreak = st.streak;
+        state.correctSinceTicket++;
+        if(state.correctSinceTicket >= 5){
+          state.tickets += Math.floor(state.correctSinceTicket/5);
+          state.correctSinceTicket = state.correctSinceTicket % 5;
+          $("encourageBox").textContent = "ガチャチケットをゲット！ 正解5問ごとのごほうびだよ。「ガチャ・図鑑」のタブから引いてみよう。";
+        }
+      }
+      if(!isOk){ st.streak = 0; }
+      document.querySelectorAll(".choice").forEach(function(b, pos){
+        b.disabled = true;
+      });
+      // 正解・不正解の色付け
+      var buttons = document.querySelectorAll(".choice");
+      buttons.forEach(function(b){
+        var txt = b.querySelector(".txt").textContent;
+        if(txt === currentQuestion.c[currentQuestion.a]) b.classList.add("correct");
+      });
+      if(!isOk) btn.classList.add("wrong");
+      var rb = $("resultBox");
+      rb.style.display = "block";
+      rb.className = "result show " + (isOk ? "ok":"ng");
+      $("resultTitle").textContent = isOk ? "正解！ よくできました" : "おしい！ 正解は「" + currentQuestion.c[currentQuestion.a] + "」";
+      $("resultExplain").textContent = currentQuestion.e + (isOk ? "" : " まちがいは宝物です。解説を読んだら、次に進もう。");
+      // レベルの自動調整（5問ブロックごと）
+      if(st.blockAnswered >= 5){
+        var rate = st.blockCorrect / st.blockAnswered;
+        var mode = $("levelSelect").value;
+        if(mode==="auto"){
+          if(rate >= 0.8 && st.level < 4){ st.level++; $("encourageBox").textContent = SUBJECTS[currentSubject].name + "がよくできているので、次から " + LEVEL_NAMES[st.level] + " にステップアップします。"; }
+          else if(rate <= 0.4 && st.level > 1){ st.level--; $("encourageBox").textContent = "少し難しかったみたい。次から " + LEVEL_NAMES[st.level] + " に戻って、土台を固めよう。それが一番の近道だよ。"; }
+        }
+        st.blockAnswered = 0; st.blockCorrect = 0;
+      }
+      renderChips(); renderSubjects();
+      afterAnswer(isOk);
+    }
+
+    $("startBtn").addEventListener("click", showQuestion);
+    $("nextBtn").addEventListener("click", showQuestion);
+    $("backBtn").addEventListener("click", function(){
+      $("questionCard").hidden = true; $("toolsCard").hidden = true; $("setupCard").hidden = false;
+    });
+
+    /* ---------- 手書きメモ ---------- */
+    (function(){
+      var cv = $("memoCanvas"), ctx = cv.getContext("2d");
+      var drawing = false, last = null;
+      function pos(e){
+        var r = cv.getBoundingClientRect();
+        return { x:(e.clientX - r.left) * (cv.width / r.width), y:(e.clientY - r.top) * (cv.height / r.height) };
+      }
+      function strokeStyle(){
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        ctx.strokeStyle = dark ? "#e9efec" : "#22302a";
+        ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      }
+      cv.addEventListener("pointerdown", function(e){ drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener("pointermove", function(e){
+        if(!drawing) return;
+        var p = pos(e); strokeStyle();
+        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+        last = p;
+      });
+      ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ cv.addEventListener(ev, function(){ drawing = false; }); });
+      $("memoClear").addEventListener("click", function(){ ctx.clearRect(0,0,cv.width,cv.height); $("memoText").value=""; });
+    })();
+
+    /* ---------- 電卓（安全な自前パーサ。eval不使用） ---------- */
+    (function(){
+      var expr = "";
+      var disp = $("calcDisp");
+      function render(){ disp.textContent = expr === "" ? "0" : expr; }
+      function tokenize(str){
+        var tokens = [], i = 0;
+        while(i < str.length){
+          var ch = str[i];
+          if(ch === " "){ i++; continue; }
+          if(/[0-9.]/.test(ch)){
+            var num = "";
+            while(i < str.length && /[0-9.]/.test(str[i])){ num += str[i]; i++; }
+            tokens.push({t:"n", v:parseFloat(num)});
+            continue;
+          }
+          if("+-*/()".indexOf(ch) >= 0){ tokens.push({t:ch}); i++; continue; }
+          throw new Error("bad char");
+        }
+        return tokens;
+      }
+      function evaluate(str){
+        var tokens = tokenize(str), idx = 0;
+        function peek(){ return tokens[idx]; }
+        function parseExpr(){
+          var v = parseTerm();
+          while(peek() && (peek().t==="+" || peek().t==="-")){ var op = tokens[idx++].t; var r = parseTerm(); v = op==="+" ? v+r : v-r; }
+          return v;
+        }
+        function parseTerm(){
+          var v = parseFactor();
+          while(peek() && (peek().t==="*" || peek().t==="/")){ var op = tokens[idx++].t; var r = parseFactor(); v = op==="*" ? v*r : v/r; }
+          return v;
+        }
+        function parseFactor(){
+          var tk = peek();
+          if(!tk) throw new Error("end");
+          if(tk.t==="-"){ idx++; return -parseFactor(); }
+          if(tk.t==="+"){ idx++; return parseFactor(); }
+          if(tk.t==="("){ idx++; var v = parseExpr(); if(!peek() || peek().t!==")") throw new Error("paren"); idx++; return v; }
+          if(tk.t==="n"){ idx++; return tk.v; }
+          throw new Error("factor");
+        }
+        var result = parseExpr();
+        if(idx !== tokens.length) throw new Error("trailing");
+        return result;
+      }
+      var keys = ["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","⌫","+","(",")","C","="];
+      var box = $("calcKeys");
+      keys.forEach(function(k){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = k;
+        if(k==="=") b.className = "eq";
+        else if("÷×−+⌫C".indexOf(k) >= 0) b.className = "op";
+        b.setAttribute("aria-label", "電卓キー " + k);
+        b.addEventListener("click", function(){
+          if(k==="C"){ expr = ""; }
+          else if(k==="⌫"){ expr = expr.slice(0,-1); }
+          else if(k==="="){
+            try{
+              var v = evaluate(expr.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-"));
+              if(!isFinite(v)) throw new Error("inf");
+              expr = String(Math.round(v * 1e10) / 1e10);
+            }catch(err){ expr = ""; disp.textContent = "計算できません"; return; }
+          }
+          else { expr += k; }
+          render();
+        });
+        box.appendChild(b);
+      });
+      render();
+    })();
+
+    /* ---------- ガチャ ---------- */
+    function drawGacha(){
+      var roll = Math.random()*100;
+      var rare = roll < 5 ? "SSR" : (roll < 25 ? "SR" : "R");
+      var pool = activeGachaItems.filter(function(it){ return it.rare===rare; });
+      if(!pool.length) pool = activeGachaItems;
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+    function renderGacha(){
+      $("gachaTicketCount").textContent = state.tickets;
+      $("gachaBtn").disabled = state.tickets <= 0;
+      var owned = activeGachaItems.filter(function(it){ return state.collection[it.name] > 0; }).length;
+      $("collectionSummary").textContent = "集まったアイテム： " + owned + " / " + activeGachaItems.length + " 種類";
+      var grid = $("collectionGrid"); grid.innerHTML = "";
+      activeGachaItems.forEach(function(it){
+        var n = state.collection[it.name] || 0;
+        var d = document.createElement("div");
+        d.className = "colItem" + (n>0 ? "" : " locked");
+        d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="ct"></div>';
+        d.querySelector(".ic").innerHTML = (it.emoji && n>0) ? '<div style="font-size:30px;line-height:44px">' + it.emoji + "</div>" : starSVG(n>0 ? (it.color||"#f59e0b") : "#9ca3af");
+        d.querySelector(".nm").textContent = n>0 ? it.name : "？？？";
+        d.querySelector(".ct").textContent = n>0 ? (it.rare + " ・ " + n + "個") : it.rare;
+        grid.appendChild(d);
+      });
+    }
+    $("gachaBtn").addEventListener("click", function(){
+      if(state.tickets <= 0) return;
+      state.tickets--;
+      var item = drawGacha();
+      var isNew = (state.collection[item.name] || 0) === 0;
+      state.collection[item.name] = (state.collection[item.name] || 0) + 1;
+      $("gachaRare").textContent = item.rare;
+      $("gachaIcon").innerHTML = item.emoji ? '<div style="font-size:44px;line-height:64px;text-align:center">' + item.emoji + "</div>" : starSVG(item.color||"#f59e0b");
+      $("gachaItem").textContent = item.name;
+      $("gachaNote").textContent = isNew ? "新しいアイテム！ 図鑑に登録されました。" : "持っているアイテムが増えました（" + state.collection[item.name] + "個目）。";
+      $("gachaResult").classList.add("show");
+      renderChips(); renderGacha();
+      afterGachaDraw(item);
+    });
+
+    /* ---------- 進み具合 ---------- */
+    function renderStats(){
+      var list = $("statList"); list.innerHTML = "";
+      Object.keys(SUBJECTS).forEach(function(k){
+        var st = state.subjects[k];
+        var pct = st.answered ? Math.round(st.correct/st.answered*100) : 0;
+        var row = document.createElement("div"); row.className = "statRow";
+        row.innerHTML = '<div class="hd"><span></span><span></span></div><div class="bar"><div></div></div>';
+        row.querySelectorAll(".hd span")[0].textContent = SUBJECTS[k].name + "（" + LEVEL_NAMES[st.level] + "）";
+        row.querySelectorAll(".hd span")[1].textContent = st.answered + "問中 " + st.correct + "問正解（" + pct + "%）";
+        row.querySelector(".bar > div").style.width = pct + "%";
+        list.appendChild(row);
+      });
+      var totalRow = document.createElement("p"); totalRow.className = "note";
+      var nextTicket = 5 - state.correctSinceTicket;
+      totalRow.textContent = "次のガチャチケットまで、あと正解 " + nextTicket + " 問です。";
+      list.appendChild(totalRow);
+    }
+
+    /* ---------- バックアップ ---------- */
+    $("learnerName").addEventListener("input", function(e){ state.learner = e.target.value; });
+    $("exportBtn").addEventListener("click", function(){
+      state.learner = $("learnerName").value;
+      var data = JSON.stringify({app:"gao-zu-ren-ding-kuizu", version:1, savedAt:new Date().toISOString(), state:state}, null, 2);
+      var blob = new Blob([data], {type:"application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var namePart = (state.learner || "learner").replace(/[^\w\-ぁ-んァ-ヶ一-龠]/g, "");
+      a.href = url; a.download = "高卒認定クイズ_バックアップ_" + namePart + ".json";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      $("importMsg").textContent = "バックアップを書き出しました。このファイルは大切に保管してください。";
+    });
+    $("importFile").addEventListener("change", function(e){
+      var file = e.target.files && e.target.files[0];
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        try{
+          var parsed = JSON.parse(String(reader.result));
+          if(!parsed || !parsed.state || typeof parsed.state.total !== "number") throw new Error("format");
+          var loaded = parsed.state;
+          // 欠けている項目を補う
+          var base = freshState();
+          Object.keys(SUBJECTS).forEach(function(k){ base.subjects[k] = {answered:0, correct:0, level:1, blockAnswered:0, blockCorrect:0, streak:0, bestStreak:0}; });
+          GACHA_ITEMS.forEach(function(it){ base.collection[it.name]=0; });
+          state = Object.assign(base, loaded);
+          state.subjects = Object.assign(base.subjects, loaded.subjects || {});
+          state.collection = Object.assign(base.collection, loaded.collection || {});
+          $("learnerName").value = state.learner || "";
+          sessionCount = 0; usedIds = {};
+          $("questionCard").hidden = true; $("toolsCard").hidden = true; $("setupCard").hidden = false;
+          renderChips(); renderSubjects(); renderStats(); renderGacha();
+          $("importMsg").textContent = "バックアップを読み込みました。続きから再開できます。";
+          $("encourageBox").textContent = "おかえりなさい。バックアップから復元しました。続きをがんばろう。";
+          saveLocalBackup();
+          if(sbSession){ syncAllProgress().then(function(){ showSync("読み込んだバックアップをサーバーにも保存しました。", "ok"); }).catch(function(){ showSync("読み込んだバックアップをサーバーに保存できませんでした。この端末には残っています。", "ng"); }); }
+        }catch(err){
+          $("importMsg").textContent = "読み込めませんでした。書き出したバックアップファイルを選んでください。";
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    $("resetBtn").addEventListener("click", function(){
+      if($("resetBtn").dataset.armed === "1"){
+        state = freshState();
+        Object.keys(SUBJECTS).forEach(function(k){ state.subjects[k] = {answered:0, correct:0, level:1, blockAnswered:0, blockCorrect:0, streak:0, bestStreak:0}; });
+        GACHA_ITEMS.forEach(function(it){ state.collection[it.name]=0; });
+        $("learnerName").value = ""; sessionCount = 0; usedIds = {};
+        $("questionCard").hidden = true; $("toolsCard").hidden = true; $("setupCard").hidden = false;
+        $("gachaResult").classList.remove("show");
+        renderChips(); renderSubjects(); renderStats(); renderGacha();
+        $("resetBtn").dataset.armed = ""; $("resetBtn").textContent = "記録をすべて消す";
+        $("importMsg").textContent = "記録を消しました。";
+        saveLocalBackup();
+        if(sbSession){
+          var uid = encodeURIComponent(sbSession.userId);
+          Promise.all([
+            sbRest("progress?user_id=eq." + uid, {method:"DELETE", headers:{"Prefer":"return=minimal"}}).catch(function(){ return null; }),
+            sbRest("user_gacha?user_id=eq." + uid, {method:"DELETE", headers:{"Prefer":"return=minimal"}}).catch(function(){ return null; }),
+            sbRest("attempts?user_id=eq." + uid, {method:"DELETE", headers:{"Prefer":"return=minimal"}}).catch(function(){ return null; })
+          ]).then(function(){ showSync("サーバーの記録も消しました。", "info"); });
+        }
+      } else {
+        $("resetBtn").dataset.armed = "1";
+        $("resetBtn").textContent = "本当に消しますか？ もう一度押すと消えます";
+        setTimeout(function(){ $("resetBtn").dataset.armed=""; $("resetBtn").textContent="記録をすべて消す"; }, 5000);
+      }
+    });
+
+
+    /* ================= Supabase 接続（IDログイン＋サーバー保存） =================
+       anonキー（publishableキー）はコードに埋め込まない。
+       初回に設定欄から入力し、そのブラウザの localStorage にだけ保存する。
+       LINE用リンクでは #sbkey=... の形で鍵を渡し、開いた側は自動で保存する。
+       service_role キーは絶対に使わない。 */
+    var SB_DEFAULT_URL = "https://yhafveoavkumrhgwvbnx.supabase.co";
+    var LS_URL = "kousotsu_sb_url";
+    var LS_KEY = "kousotsu_sb_anon_key";
+    var LS_SESSION = "kousotsu_sb_session";
+    var LS_BACKUP = "kousotsu_local_backup_v2";
+    var LS_PENDING_ATTEMPTS = "kousotsu_pending_attempts";
+    var LS_PENDING_SYNC = "kousotsu_pending_sync";
+    var sbUrl = SB_DEFAULT_URL;
+    var sbAnonKey = "";
+    var sbSession = null;   // {access_token, refresh_token, expires_at, userId, loginId}
+    var sbProfile = null;
+    var serverGachaLoaded = false;
+
+    function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+    function lsSet(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
+    function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+
+    function showSync(msg, kind){
+      var b = $("syncBanner");
+      if(!b) return;
+      if(!msg){ b.className = "syncBanner"; b.textContent = ""; return; }
+      b.className = "syncBanner show " + (kind || "info");
+      b.textContent = msg;
+    }
+
+    function parseHashKey(){
+      try{
+        var h = window.location.hash || "";
+        if(!h) return "";
+        var parts = h.replace(/^#/, "").split("&");
+        for(var i=0;i<parts.length;i++){
+          var kv = parts[i].split("=");
+          if(kv.length >= 2 && (kv[0]==="sbkey" || kv[0]==="key" || kv[0]==="anon_key")){
+            return decodeURIComponent(kv.slice(1).join("="));
+          }
+        }
+      }catch(e){}
+      return "";
+    }
+
+    var LS_SHARE_BASE = "kousotsu_share_base";
+    function buildShareLink(){
+      var baseInput = $("shareBase");
+      var base = ((baseInput && baseInput.value) || lsGet(LS_SHARE_BASE) || "").trim().split("#")[0];
+      return (base ? base : "") + "#sbkey=" + encodeURIComponent(sbAnonKey);
+    }
+
+    function sbHeaders(extra){
+      var h = { "apikey": sbAnonKey, "Content-Type": "application/json" };
+      h["Authorization"] = "Bearer " + (sbSession && sbSession.access_token ? sbSession.access_token : sbAnonKey);
+      if(extra){ Object.keys(extra).forEach(function(k){ h[k]=extra[k]; }); }
+      return h;
+    }
+
+    function sbRest(path, opts){
+      opts = opts || {};
+      return fetch(sbUrl + "/rest/v1/" + path, {
+        method: opts.method || "GET",
+        headers: sbHeaders(opts.headers),
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(function(res){
+        if(res.status === 204) return null;
+        return res.text().then(function(t){
+          var data = null;
+          try{ data = t ? JSON.parse(t) : null; }catch(e){}
+          if(!res.ok){
+            var err = new Error("Supabase REST " + res.status + (data && data.message ? ": " + data.message : ""));
+            err.status = res.status; err.data = data;
+            throw err;
+          }
+          return data;
+        });
+      });
+    }
+
+    function saveLocalBackup(){
+      try{
+        lsSet(LS_BACKUP, JSON.stringify({
+          app:"gao-zu-ren-ding-kuizu", version:2,
+          loginId: sbSession ? sbSession.loginId : (state.learner || ""),
+          savedAt: new Date().toISOString(), state: state
+        }));
+      }catch(e){}
+    }
+    function loadLocalBackup(loginId){
+      try{
+        var raw = lsGet(LS_BACKUP);
+        if(!raw) return false;
+        var parsed = JSON.parse(raw);
+        if(!parsed || !parsed.state) return false;
+        if(loginId && parsed.loginId && parsed.loginId !== loginId) return false;
+        var base = freshState();
+        Object.keys(SUBJECTS).forEach(function(k){ base.subjects[k] = {answered:0, correct:0, level:1, blockAnswered:0, blockCorrect:0, streak:0, bestStreak:0}; });
+        GACHA_ITEMS.forEach(function(it){ base.collection[it.name]=0; });
+        state = Object.assign(base, parsed.state);
+        state.subjects = Object.assign(base.subjects, parsed.state.subjects || {});
+        state.collection = Object.assign(base.collection, parsed.state.collection || {});
+        return true;
+      }catch(e){ return false; }
+    }
+
+    function saveSession(){ if(sbSession) lsSet(LS_SESSION, JSON.stringify(sbSession)); else lsDel(LS_SESSION); }
+    function loadSession(){
+      try{ var raw = lsGet(LS_SESSION); sbSession = raw ? JSON.parse(raw) : null; }
+      catch(e){ sbSession = null; }
+    }
+
+    function authRequest(body){
+      return fetch(sbUrl + "/auth/v1/token?grant_type=" + (body.refresh_token ? "refresh_token" : "password"), {
+        method: "POST",
+        headers: { "apikey": sbAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(function(res){
+        return res.text().then(function(t){
+          var data = null;
+          try{ data = t ? JSON.parse(t) : null; }catch(e){}
+          if(!res.ok || !data || !data.access_token){
+            var code = (data && (data.error_code || data.code)) || "";
+            var raw = (data && (data.error_description || data.msg || data.message)) || "";
+            var msg;
+            if(code === "invalid_credentials" || /invalid login credentials/i.test(raw)){
+              msg = "IDかパスワードが違います。入力した内容を確認してください。";
+            } else if(/invalid format/i.test(raw) || /email/i.test(raw)){
+              msg = "IDの形式が正しくありません。発行されたIDだけを入れてください（@quiz.local は不要です）。";
+            } else if(res.status === 401 || res.status === 403){
+              msg = "接続が許可されませんでした。保存されているanonキーが正しいか、「接続設定を入れ直す」から確認してください。";
+            } else {
+              msg = raw || ("ログインできませんでした（" + res.status + "）");
+            }
+            var httpErr = new Error(msg);
+            httpErr.status = res.status;
+            throw httpErr;
+          }
+          return data;
+        });
+      }).catch(function(e){
+        if(e && e.status) throw e; // サーバーから返ったエラーはそのまま使う
+        // fetch自体が失敗した（Safariの「Load failed」など）＝通信が届いていない
+        var netErr = new Error("サーバーに接続できませんでした（通信エラー）。電波の良い場所で試すか、少し時間をおいてもう一度ログインしてください。何度も失敗するときは、このページを開いているアプリやブラウザが外部サーバーへの通信を止めている可能性があります。");
+        netErr.kind = "network";
+        throw netErr;
+      });
+    }
+
+    function applyAuthData(data, loginId){
+      sbSession = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || "",
+        expires_at: Date.now() + ((data.expires_in || 3600) * 1000),
+        userId: data.user && data.user.id,
+        loginId: loginId || (sbSession && sbSession.loginId) || ""
+      };
+      saveSession();
+    }
+
+    function refreshSessionIfNeeded(){
+      if(!sbSession || !sbSession.refresh_token) return Promise.resolve(false);
+      if(sbSession.expires_at && sbSession.expires_at - Date.now() > 5*60*1000) return Promise.resolve(true);
+      return authRequest({ refresh_token: sbSession.refresh_token }).then(function(data){
+        applyAuthData(data, sbSession.loginId);
+        return true;
+      }).catch(function(){ sbSession = null; saveSession(); return false; });
+    }
+
+    function ensureProfile(){
+      var uid = sbSession.userId, loginId = sbSession.loginId;
+      return sbRest("profiles?id=eq." + encodeURIComponent(uid) + "&select=*").then(function(rows){
+        if(rows && rows.length){ sbProfile = rows[0]; return sbProfile; }
+        var prof = { id: uid, login_id: loginId, display_name: loginId, is_admin: false };
+        return sbRest("profiles", { method:"POST", headers:{ "Prefer":"return=representation" }, body: prof }).then(function(created){
+          sbProfile = (created && created[0]) || prof;
+          return sbProfile;
+        });
+      }).catch(function(err){
+        // すでに別端末で作られていた場合などは、作り直さず読み直す
+        return sbRest("profiles?id=eq." + encodeURIComponent(uid) + "&select=*").then(function(rows){
+          if(rows && rows.length){ sbProfile = rows[0]; return sbProfile; }
+          throw err;
+        });
+      });
+    }
+
+    function readBackupSnapshot(){
+      try{ var raw = lsGet(LS_BACKUP); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+    }
+    function getPendingAttempts(){
+      try{ var raw = lsGet(LS_PENDING_ATTEMPTS); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; }catch(e){ return []; }
+    }
+    function setPendingAttempts(a){ try{ lsSet(LS_PENDING_ATTEMPTS, JSON.stringify(a)); }catch(e){} }
+    function queuePendingAttempt(subject, questionId, isOk){
+      var a = getPendingAttempts();
+      a.push({ subject: subject, question_id: questionId, is_correct: !!isOk, at: new Date().toISOString() });
+      setPendingAttempts(a);
+      lsSet(LS_PENDING_SYNC, "1");
+    }
+    function pushStateToServer(stateObj){
+      if(!sbSession) return Promise.reject(new Error("not logged in"));
+      var jobs = [];
+      Object.keys(SUBJECTS).forEach(function(k){
+        var st = stateObj.subjects[k];
+        if(!st) return;
+        jobs.push(sbRest("progress", {
+          method: "POST",
+          headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+          body: { user_id: sbSession.userId, subject: k, level: st.level, total_answered: st.answered, total_correct: st.correct, current_streak: st.streak || 0, best_streak: st.bestStreak || 0, updated_at: new Date().toISOString() }
+        }));
+      });
+      activeGachaItems.forEach(function(it){
+        var n = stateObj.collection[it.name] || 0;
+        if(n > 0){
+          jobs.push(sbRest("user_gacha", {
+            method: "POST",
+            headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+            body: { user_id: sbSession.userId, item_id: it.id, count: n, last_obtained_at: new Date().toISOString() }
+          }));
+        }
+      });
+      return Promise.all(jobs);
+    }
+    function flushPendingAttempts(){
+      var a = getPendingAttempts();
+      if(!sbSession || !a.length) return Promise.resolve(true);
+      var jobs = a.map(function(x){
+        return sbRest("attempts", { method: "POST", headers: { "Prefer": "return=minimal" },
+          body: { user_id: sbSession.userId, subject: x.subject, question_id: x.question_id, is_correct: !!x.is_correct } })
+          .then(function(){ return true; }).catch(function(){ return false; });
+      });
+      return Promise.all(jobs).then(function(results){
+        var remain = a.filter(function(_, i){ return !results[i]; });
+        setPendingAttempts(remain);
+        if(!remain.length && lsGet(LS_PENDING_SYNC) !== "progress"){ lsDel(LS_PENDING_SYNC); }
+        return remain.length === 0;
+      });
+    }
+
+    function applyGachaMaster(gachaRows){
+      if(!gachaRows || !gachaRows.length) return;
+      var rareMap = { normal:"R", common:"R", rare:"SR", super_rare:"SSR", ssr:"SSR", sr:"SR", r:"R" };
+      var colorMap = { R:"#94a3b8", SR:"#f59e0b", SSR:"#f472b6" };
+      activeGachaItems = gachaRows.map(function(r){
+        var rare = rareMap[String(r.rarity||"normal").toLowerCase()] || "R";
+        return { id:r.id, name:r.name, rare:rare, color:colorMap[rare], emoji:r.emoji || "", description:r.description || "" };
+      });
+      serverGachaLoaded = true;
+      activeGachaItems.forEach(function(it){ if(state.collection[it.name] == null) state.collection[it.name] = 0; });
+    }
+    function loadFromServer(){
+      if(!sbSession) return Promise.resolve(false);
+      var uid = sbSession.userId;
+      function fetchAll(){
+        return Promise.all([
+          sbRest("progress?user_id=eq." + encodeURIComponent(uid) + "&select=*"),
+          sbRest("gacha_items?select=*").catch(function(){ return null; }),
+          sbRest("user_gacha?user_id=eq." + encodeURIComponent(uid) + "&select=*").catch(function(){ return null; })
+        ]);
+      }
+      function applyRows(progressRows, gachaRows, userGachaRows){
+        applyGachaMaster(gachaRows);
+        var total = 0, correct = 0;
+        Object.keys(SUBJECTS).forEach(function(k){
+          state.subjects[k].answered = 0; state.subjects[k].correct = 0;
+          state.subjects[k].streak = 0; state.subjects[k].bestStreak = 0; state.subjects[k].level = 1;
+        });
+        progressRows.forEach(function(r){
+          if(!state.subjects[r.subject]) return;
+          var st = state.subjects[r.subject];
+          st.level = r.level || 1;
+          st.answered = r.total_answered || 0;
+          st.correct = r.total_correct || 0;
+          st.streak = r.current_streak || 0;
+          st.bestStreak = r.best_streak || 0;
+          st.blockAnswered = 0; st.blockCorrect = 0;
+        });
+        Object.keys(SUBJECTS).forEach(function(k){ total += state.subjects[k].answered; correct += state.subjects[k].correct; });
+        state.total = total; state.correct = correct;
+        var draws = 0;
+        if(userGachaRows){
+          activeGachaItems.forEach(function(it){ state.collection[it.name] = 0; });
+          userGachaRows.forEach(function(r){
+            var item = null;
+            activeGachaItems.forEach(function(it){ if(it.id === r.item_id) item = it; });
+            if(item){ state.collection[item.name] = r.count || 0; draws += (r.count || 0); }
+          });
+        } else {
+          activeGachaItems.forEach(function(it){ draws += (state.collection[it.name] || 0); });
+        }
+        state.tickets = Math.max(0, Math.floor(correct/5) - draws);
+        state.correctSinceTicket = correct % 5;
+        state.learner = sbSession.loginId;
+        saveLocalBackup();
+        renderChips(); renderSubjects(); renderGacha(); renderStats();
+      }
+      return fetchAll().then(function(res){
+        var serverTotal = 0;
+        (res[0] || []).forEach(function(r){ serverTotal += (r.total_answered || 0); });
+        var backup = readBackupSnapshot();
+        var backupUsable = !!(backup && backup.state && backup.loginId === sbSession.loginId);
+        var backupNewer = !!(backupUsable && (backup.state.total || 0) > serverTotal);
+        var hasPending = getPendingAttempts().length > 0 || !!lsGet(LS_PENDING_SYNC);
+        if(backupUsable && (backupNewer || lsGet(LS_PENDING_SYNC))){
+          // 未送信の進捗・ガチャがこの端末にある：サーバー値と「多い方」をマージしてから送り、読み直す（上書きで消さない）
+          applyGachaMaster(res[1]);
+          loadLocalBackup(sbSession.loginId);
+          (res[0] || []).forEach(function(r){
+            var st = state.subjects[r.subject];
+            if(st && (r.total_answered || 0) > st.answered){
+              st.answered = r.total_answered || 0; st.correct = r.total_correct || 0;
+              st.level = r.level || st.level; st.streak = r.current_streak || 0; st.bestStreak = r.best_streak || 0;
+            }
+          });
+          if(res[2]){
+            res[2].forEach(function(r){
+              var item = null;
+              activeGachaItems.forEach(function(it){ if(it.id === r.item_id) item = it; });
+              if(item && (r.count || 0) > (state.collection[item.name] || 0)) state.collection[item.name] = r.count || 0;
+            });
+          }
+          var t = 0, c = 0, dr = 0;
+          Object.keys(SUBJECTS).forEach(function(k){ t += state.subjects[k].answered; c += state.subjects[k].correct; });
+          activeGachaItems.forEach(function(it){ dr += (state.collection[it.name] || 0); });
+          state.total = t; state.correct = c;
+          state.tickets = Math.max(0, Math.floor(c/5) - dr);
+          state.correctSinceTicket = c % 5;
+          return pushStateToServer(state).then(function(){ return flushPendingAttempts(); })
+            .then(function(){ lsDel(LS_PENDING_SYNC); return fetchAll(); })
+            .then(function(res2){ applyRows(res2[0] || [], res2[1], res2[2]); return true; })
+            .catch(function(){ renderChips(); renderSubjects(); renderGacha(); renderStats(); return true; });
+        }
+        applyRows(res[0] || [], res[1], res[2]);
+        if(hasPending){
+          return flushPendingAttempts().then(function(){ lsDel(LS_PENDING_SYNC); return true; });
+        }
+        return true;
+      });
+    }
+
+    function saveProgress(subject){
+      if(!sbSession) return Promise.reject(new Error("not logged in"));
+      var st = state.subjects[subject];
+      return sbRest("progress", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: {
+          user_id: sbSession.userId, subject: subject,
+          level: st.level, total_answered: st.answered, total_correct: st.correct,
+          current_streak: st.streak || 0, best_streak: st.bestStreak || 0,
+          updated_at: new Date().toISOString()
+        }
+      });
+    }
+    function saveAttempt(subject, questionId, isOk){
+      if(!sbSession) return Promise.reject(new Error("not logged in"));
+      return sbRest("attempts", {
+        method: "POST", headers: { "Prefer": "return=minimal" },
+        body: { user_id: sbSession.userId, subject: subject, question_id: questionId, is_correct: !!isOk }
+      });
+    }
+    function saveUserGacha(item){
+      if(!sbSession) return Promise.reject(new Error("not logged in"));
+      return sbRest("user_gacha", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
+        body: {
+          user_id: sbSession.userId, item_id: item.id,
+          count: state.collection[item.name] || 1,
+          last_obtained_at: new Date().toISOString()
+        }
+      });
+    }
+
+    function syncAllProgress(){
+      if(!sbSession) return Promise.resolve(false);
+      var jobs = Object.keys(SUBJECTS).map(function(k){ return saveProgress(k); });
+      return Promise.all(jobs).then(function(){ return true; });
+    }
+    function afterAnswer(isOk){
+      saveLocalBackup();
+      if(!sbSession) return;
+      var failed = false;
+      var p1 = saveProgress(currentSubject).catch(function(){ failed = true; lsSet(LS_PENDING_SYNC, "progress"); });
+      var p2 = saveAttempt(currentSubject, currentQuestionId, isOk).catch(function(){ failed = true; queuePendingAttempt(currentSubject, currentQuestionId, isOk); });
+      Promise.all([p1, p2]).then(function(){
+        if(failed){
+          saveLocalBackup();
+          showSync("サーバーに保存できませんでした。この端末にバックアップを残してあります。次にログインしたときや「サーバーから読み直す」を押したときに、自動でサーバーへ送り直します。", "ng");
+        } else {
+          showSync("サーバーに保存しました（" + sbSession.loginId + "）。", "ok");
+        }
+      });
+    }
+    function afterGachaDraw(item){
+      saveLocalBackup();
+      if(!sbSession) return;
+      saveUserGacha(item)
+        .then(function(){ showSync("ガチャの結果をサーバーに保存しました。", "ok"); })
+        .catch(function(){
+          lsSet(LS_PENDING_SYNC, "progress");
+          saveLocalBackup();
+          showSync("ガチャの結果をサーバーに保存できませんでした。この端末にバックアップを残してあります。次にログインしたときや「サーバーから読み直す」を押したときに、自動でサーバーへ送り直します。", "ng");
+        });
+    }
+
+    function updateGate(){
+      var hasKey = !!sbAnonKey;
+      var loggedIn = !!sbSession;
+      var su = $("statusUrl"); if(su) su.textContent = sbUrl;
+      var sk = $("statusKey");
+      if(sk){ sk.textContent = hasKey ? "保存済み" : "未保存"; sk.className = hasKey ? "" : "missing"; }
+      var sl = $("statusLogin");
+      if(sl) sl.textContent = loggedIn ? ("ログイン中（" + sbSession.loginId + "）") : "未ログイン";
+      $("setupArea").hidden = hasKey;
+      $("shareArea").hidden = !hasKey;
+      $("loginArea").hidden = !hasKey || loggedIn;
+      $("accountArea").hidden = !loggedIn;
+      $("mainTabs").style.display = loggedIn ? "" : "none";
+      document.querySelectorAll("section.view").forEach(function(v){ v.style.display = loggedIn ? "" : "none"; });
+      if(hasKey) refreshShareUI();
+      if(loggedIn){
+        $("accountInfo").textContent = sbSession.loginId;
+        var admin = sbProfile ? !!sbProfile.is_admin : false;
+        $("accountRole").textContent = admin ? "管理者" : "学習者";
+      }
+    }
+
+    function enterApp(message){
+      updateGate();
+      renderChips(); renderSubjects(); renderGacha(); renderStats();
+      if(message) showSync(message, "ok");
+    }
+
+    $("saveKeyBtn").addEventListener("click", function(){
+      var url = ($("sbUrl").value || "").trim().replace(/\/$/, "") || SB_DEFAULT_URL;
+      var key = ($("sbAnonKey").value || "").trim();
+      if(!key){ $("setupMsg").textContent = "anonキーを入れてください。"; return; }
+      if(key.indexOf("service_role") >= 0){ $("setupMsg").textContent = "それは使えません。anon / publishable キーを入れてください。"; return; }
+      sbUrl = url; sbAnonKey = key;
+      lsSet(LS_URL, sbUrl); lsSet(LS_KEY, sbAnonKey);
+      $("sbAnonKey").value = "";
+      $("setupMsg").textContent = "";
+      updateGate();
+      showSync("接続設定を保存しました。IDとパスワードでログインしてください。学習者へは上の共有リンクをLINEで送れます。", "info");
+    });
+
+    $("changeKeyBtn").addEventListener("click", function(){
+      sbSession = null; sbProfile = null; saveSession();
+      lsDel(LS_KEY);
+      sbAnonKey = "";
+      updateGate();
+      showSync("接続設定を入れ直してください。", "info");
+    });
+
+    function refreshShareUI(){
+      $("shareLink").value = buildShareLink();
+      var ready = $("shareLink").value.indexOf("#sbkey=") !== 0 && $("shareLink").value.indexOf("#") > 0;
+      $("copyShareBtn").disabled = !ready;
+      if(!ready){ $("shareMsg").textContent = "公開URLが未入力なので、まだ送れるリンクになっていません。上の欄に公開URLを貼ってください。"; $("shareMsg").className = "errText"; }
+      else if($("shareMsg").className === "errText"){ $("shareMsg").textContent = ""; }
+    }
+    $("shareBase").addEventListener("input", function(){
+      lsSet(LS_SHARE_BASE, $("shareBase").value.trim());
+      refreshShareUI();
+    });
+
+    $("copyShareBtn").addEventListener("click", function(){
+      if($("shareLink").value.indexOf("#sbkey=") === 0){
+        $("shareMsg").textContent = "公開URLが未入力なので、まだ送れるリンクになっていません。上の欄に公開URLを貼ってください。";
+        $("shareMsg").className = "errText";
+        return;
+      }
+      var input = $("shareLink");
+      input.focus(); input.select();
+      function done(){ $("shareMsg").textContent = "コピーしました。LINEに貼って送ってください。"; $("shareMsg").className = "okText"; }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(input.value).then(done, function(){ try{ document.execCommand("copy"); }catch(e){} done(); });
+      } else { try{ document.execCommand("copy"); }catch(e){} done(); }
+    });
+
+    $("loginBtn").addEventListener("click", function(){
+      var rawId = ($("loginId").value || "").trim();
+      var pass = $("loginPass").value || "";
+      $("loginMsg").textContent = "";
+      if(!sbAnonKey){
+        // 鍵がこのブラウザに保存されていない状態では、通信しても必ず失敗する
+        $("loginMsg").textContent = "まだanonキーが保存されていません。ログインの前に、この画面の上の方にある「接続設定」でanonキーを入れて保存してください（ブラウザが違うと鍵は引き継がれません）。";
+        updateGate();
+        return;
+      }
+      if(!rawId || !pass){ $("loginMsg").textContent = "IDとパスワードを入れてください。"; return; }
+      // ID欄にメールアドレス全体（…@quiz.local）が入っていても、@quiz.local を二重に付けない
+      var loginId, email;
+      if(rawId.indexOf("@") >= 0){
+        email = rawId.toLowerCase();
+        loginId = rawId.slice(0, rawId.indexOf("@"));
+      } else {
+        loginId = rawId;
+        email = rawId.toLowerCase() + "@quiz.local";
+      }
+      $("loginBtn").disabled = true;
+      authRequest({ email: email, password: pass }).then(function(data){
+        applyAuthData(data, loginId);
+        state.learner = loginId;
+        return ensureProfile().catch(function(){ return null; });
+      }).then(function(){
+        return loadFromServer().catch(function(){ return false; });
+      }).then(function(ok){
+        $("loginPass").value = "";
+        if(ok){ enterApp("ログインしました。サーバーから進み具合を読み込みました。"); }
+        else {
+          loadLocalBackup(loginId);
+          enterApp();
+          showSync("ログインはできましたが、サーバーの進み具合を読み込めませんでした。この端末のバックアップを表示しています。解き進めると保存を再試行します。", "ng");
+        }
+      }).catch(function(err){
+        sbSession = null; saveSession(); updateGate();
+        $("loginMsg").textContent = "ログインできませんでした：" + (err && err.message ? err.message : "IDとパスワードを確認してください。");
+      }).then(function(){ $("loginBtn").disabled = false; });
+    });
+
+    $("logoutBtn").addEventListener("click", function(){
+      sbSession = null; sbProfile = null; saveSession();
+      state = freshState();
+      Object.keys(SUBJECTS).forEach(function(k){ state.subjects[k] = {answered:0, correct:0, level:1, blockAnswered:0, blockCorrect:0, streak:0, bestStreak:0}; });
+      GACHA_ITEMS.forEach(function(it){ state.collection[it.name]=0; });
+      activeGachaItems = GACHA_ITEMS; serverGachaLoaded = false;
+      sessionCount = 0; usedIds = {};
+      $("questionCard").hidden = true; $("toolsCard").hidden = true; $("setupCard").hidden = false;
+      updateGate(); renderChips(); renderSubjects(); renderGacha(); renderStats();
+      showSync("ログアウトしました。進み具合はサーバーに保存されています。", "info");
+    });
+
+    $("reloadServerBtn").addEventListener("click", function(){
+      if(!sbSession) return;
+      refreshSessionIfNeeded().then(function(){ return ensureProfile(); }).then(function(){ return loadFromServer(); })
+        .then(function(){ showSync("サーバーから読み直しました。", "ok"); })
+        .catch(function(){ showSync("サーバーから読み直せませんでした。この端末のバックアップを表示しています。", "ng"); });
+    });
+
+    function initApp(){
+      // 共有リンク（#sbkey=...）から開いた場合は鍵を自動保存する
+      var hashKey = parseHashKey();
+      sbUrl = lsGet(LS_URL) || SB_DEFAULT_URL;
+      sbAnonKey = lsGet(LS_KEY) || "";
+      if(hashKey){
+        sbAnonKey = hashKey;
+        lsSet(LS_KEY, sbAnonKey); lsSet(LS_URL, sbUrl);
+        try{ history.replaceState(null, "", window.location.pathname + window.location.search); }catch(e){}
+        showSync("共有リンクから接続設定を受け取りました。IDとパスワードでログインしてください。", "info");
+      }
+      $("sbUrl").value = sbUrl;
+      $("shareBase").value = lsGet(LS_SHARE_BASE) || "";
+      loadSession();
+      renderChips(); renderSubjects(); renderGacha(); renderStats();
+      updateGate();
+      if(sbSession && sbAnonKey){
+        refreshSessionIfNeeded().then(function(ok){
+          if(!ok || !sbSession){ updateGate(); return; }
+          return ensureProfile().then(function(){ return loadFromServer(); }).then(function(){
+            enterApp("おかえりなさい、" + sbSession.loginId + "。サーバーから進み具合を読み込みました。");
+          });
+        }).catch(function(){
+          if(loadLocalBackup(sbSession.loginId)){ enterApp(); showSync("サーバーに接続できませんでした。この端末のバックアップを表示しています。", "ng"); }
+          else updateGate();
+        });
+      }
+    }
+
+    initApp();
+    </script>
+  </body>
+</html>
