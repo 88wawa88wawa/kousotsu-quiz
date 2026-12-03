@@ -2445,9 +2445,37 @@
         box.appendChild(el);
       }
     }
+    function launchCrackers(){
+      var box = document.getElementById("confettiBox");
+      if(!box || !box.animate) return;
+      var colors = ["#f59e0b","#ef4444","#3b82f6","#22c55e","#a855f7","#ec4899","#facc15"];
+      [0, 1].forEach(function(side){
+        for(var i = 0; i < 22; i++){
+          var el = document.createElement("i");
+          el.style.left = side ? "96%" : "2%";
+          el.style.top = "auto";
+          el.style.bottom = "6px";
+          el.style.background = colors[(i + side * 3) % colors.length];
+          box.appendChild(el);
+          var dir = side ? -1 : 1;
+          var dx = dir * (60 + Math.random() * 190);
+          var up = 120 + Math.random() * 190;
+          var dy = 60 + Math.random() * 160;
+          var rot = (Math.random() * 720 - 360) + "deg";
+          var anim = el.animate([
+            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
+            { transform: "translate(" + (dx * 0.7) + "px," + (-up) + "px) rotate(" + rot + ")", opacity: 1, offset: 0.45 },
+            { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + ")", opacity: 0 }
+          ], { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.17,.67,.35,1)" });
+          (function(node, a){ a.onfinish = function(){ node.remove(); }; })(el, anim);
+        }
+      });
+    }
     function showCompleteCelebration(){
       buildConfetti();
       $("completeOverlay").classList.add("show");
+      launchCrackers();
+      setTimeout(launchCrackers, 450);
     }
     var LS_COMPLETE_SHOWN = "kousotsu_complete_shown";
     function completeShownKey(){
@@ -2592,7 +2620,9 @@
         }
       });
       saveLocalBackup();
-      Promise.all(jobs).then(function(){ renderGacha(); if(isCollectionComplete()) setTimeout(function(){ maybeCelebrateComplete(); }, 700); });
+      renderGacha();
+      if(isCollectionComplete()) setTimeout(function(){ maybeCelebrateComplete(); }, 700);
+      Promise.all(jobs).then(function(){ renderGacha(); });
       var gm = $("gachaMsg"); if(gm) gm.textContent = "テスト用に全カードを付与したよ。図鑑と編成で確かめてね。";
     });
     var tab = $("trainAllBtn");
@@ -2616,8 +2646,7 @@
       try{ window.localStorage.removeItem(completeShownKey()); }catch(e){}
       state.completeShown = false;
       saveLocalBackup();
-      var gm = $("gachaMsg"); if(gm) gm.textContent = "コンプリート演出のフラグをリセットしたよ。";
-      maybeCelebrateComplete();
+      var gm = $("gachaMsg"); if(gm) gm.textContent = "コンプリート演出のフラグをリセットしたよ。このあと全カード付与（または最後の1枚の取得）で、また演出が出るよ。";
     });
     var ccb = $("clearCardsBtn");
     if(ccb) ccb.addEventListener("click", function(){
