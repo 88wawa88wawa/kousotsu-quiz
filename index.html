@@ -118,6 +118,13 @@
       .partyPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
       .partyPickBtn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
       .miniBtn{padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.74rem;font-weight:700}
+      .partyPrevIcon{width:40px;height:40px;border-radius:10px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+      .partyPrevIcon.empty{border-style:dashed}
+      .partyPrevIcon .cardArt{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
+      .partyPrevIcon .unitIcon{width:32px;height:32px;font-size:1rem;border-radius:8px}
+      .gachaBtnWrap{position:relative;display:inline-block}
+      .speechBubble{position:absolute;top:-32px;right:-4px;background:#f5b301;color:#2a1e00;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
+      .speechBubble:after{content:"";position:absolute;bottom:-6px;right:20px;border:6px solid transparent;border-top-color:#f5b301;border-bottom:0}
       .artToggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
       .artToggle button{font-size:.74rem;font-weight:700;padding:4px 10px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
       .artToggle button[aria-pressed="true"]{background:var(--gold);color:#fff}
@@ -163,7 +170,7 @@
       .errText{color:var(--bad);font-size:.9rem;min-height:1.2em}
       .okText{color:var(--good);font-size:.9rem;min-height:1.2em}
 
-      .gachaBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+      .gachaBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:30px}
       .gachaMsg{font-weight:700;color:var(--gold);min-height:1.4em;margin-top:10px}
       .gachaResult10{display:none;margin:16px auto 4px;border-radius:14px;padding:16px;border:2px solid var(--gold);background:var(--amber-bg)}
       .gachaResult10.show{display:block;animation:pop .35s ease}
@@ -301,6 +308,14 @@
       </div>
 
 
+      <div class="card" id="partyPreviewCard" style="margin:0 0 4px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b>パーティ編成</b>
+          <div id="partyPreviewIcons" style="display:flex;gap:6px"></div>
+          <button class="btn" id="partyEditBtn" type="button">編成を編集</button>
+        </div>
+      </div>
+
       <nav class="tabs" id="mainTabs" role="tablist" aria-label="画面切り替え">
         <button role="tab" id="tab-quiz" aria-selected="true" data-view="view-quiz">クイズ</button>
         <button role="tab" id="tab-gacha" aria-selected="false" data-view="view-gacha">ガチャ・図鑑</button>
@@ -405,12 +420,12 @@
         <div class="guideBanner">クイズを1セット（10問）最後まで終えると、ガチャチケットが1枚もらえるよ。貯めて鏡音リンのカードをコレクションしよう！</div>
         <div class="card">
           <h2>ごほうびガチャ（鏡音リン）</h2>
-          <p>クイズを <b>1セット（10問）</b> 最後まで終えると、チケットが1枚もらえます。集めたカードは図鑑に残ります。ガチャは<b>被りなし</b>で、まだ持っていないカードだけが出ます。10連の最後の1枠は<b>★4確定</b>です（★4を全部集めきっている場合は、未所持のバースデー→★3→★2の順に出ます）。<br />持っている★3はチケット3枚、★4はチケット5枚で<b>特訓</b>できます（図鑑のカードの下のボタンから）。特訓すると、特訓後の絵に切り替えられるようになります。バースデーカードは特訓できません。</p>
+          <p>クイズを <b>1セット（10問）</b> 最後まで終えると、チケットが1枚もらえます。<br />集めたカードは図鑑に残ります。ガチャは<b>被りなし</b>！</p>
           <div class="gachaStage">
             <p>いまのチケット：<b id="gachaTicketCount">0</b> 枚</p>
             <div class="gachaBtns">
               <button class="btn gold" id="gachaBtn" type="button">ガチャを引く（チケット1枚）</button>
-              <button class="btn gold" id="gachaBtn10" type="button">10連ガチャ（チケット10枚・最後は★4確定）</button>
+              <span class="gachaBtnWrap"><span class="speechBubble">最後の1枠★4確定！</span><button class="btn gold" id="gachaBtn10" type="button">10連ガチャ（チケット10枚・最後は★4確定）</button></span>
             </div>
             <p class="gachaMsg" id="gachaMsg" role="status"></p>
             <div class="gachaResult" id="gachaResult" role="status">
@@ -429,12 +444,6 @@
             </div>
           </div>
           <p class="note">カード情報の出典：<a href="https://game8.jp/pjsekai/546276" target="_blank" rel="noopener">Game8（鏡音リン カード一覧）</a>／排出率：<a href="https://appmedia.jp/pjsekai/5397970" target="_blank" rel="noopener">AppMedia（ガチャ排出確率）</a>（2026年12月2日確認）。</p>
-        </div>
-        <div class="card">
-          <h2>パーティ（5人まで）</h2>
-          <p class="note">ゲットしたリンで5人パーティが組めるよ。枠を押して、持っているカードからメンバーを選んでね。パーティに入れたリンは、クイズに正解すると経験値がたまってレベルが上がるよ。最大レベルはレアリティごとに違うよ（★1：Lv.20／★2：Lv.30／★3：Lv.50／★4・バースデー：Lv.60）。特訓とは別の仕組みで、特訓はレベルに関係なくいつでもできるよ。</p>
-          <div class="partyGrid" id="partyGrid"></div>
-          <div id="partyPicker"></div>
         </div>
         <div class="card">
           <h2>コレクション図鑑（鏡音リン）</h2>
@@ -495,6 +504,19 @@
           <p class="note" id="collectionCount" aria-live="polite"></p>
           <div class="collection" id="collectionGrid"></div>
           <p class="note" id="collectionEmpty" hidden>条件に合うカードはありません。絞り込みを変えてみてください。</p>
+        </div>
+      </section>
+
+      <!-- ===== パーティ編成 ===== -->
+      <section class="view" id="view-party" role="tabpanel" aria-label="パーティ編成">
+        <div class="card">
+          <h2>パーティ編成（5人まで）</h2>
+          <p class="note">ゲットしたリンで5人パーティが組めるよ。枠を押して、持っているカードからメンバーを選んでね。パーティに入れたリンは、クイズに正解すると経験値がたまってレベルが上がるよ。最大レベルはレアリティごとに違うよ（★1：Lv.20／★2：Lv.30／★3：Lv.50／★4・バースデー：Lv.60）。特訓とは別の仕組みで、特訓はレベルに関係なくいつでもできるよ。</p>
+          <div class="partyGrid" id="partyGrid"></div>
+          <div id="partyPicker"></div>
+          <div class="btnrow" style="margin-top:12px">
+            <button class="btn sub" id="partyBackBtn" type="button">もどる</button>
+          </div>
         </div>
       </section>
 
@@ -1855,6 +1877,21 @@
         if(!wrap.children.length){ var none = document.createElement("p"); none.className = "note"; none.textContent = "入れられるカードがないよ。ガチャで新しいリンをゲットしよう。"; pk.appendChild(none); }
         pk.appendChild(wrap);
       }
+      renderPartyPreview();
+    }
+    /* タブの上に常時出す編成プレビュー（角丸の正方形アイコン×5） */
+    function renderPartyPreview(){
+      var wrap = $("partyPreviewIcons"); if(!wrap) return;
+      guardExtras();
+      wrap.innerHTML = "";
+      for(var i = 0; i < PARTY_MAX; i++){
+        var box = document.createElement("div");
+        var it = state.party[i] ? itemByName(state.party[i]) : null;
+        box.className = "partyPrevIcon" + (it ? "" : " empty");
+        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true); }
+        else box.title = "メンバー未設定";
+        wrap.appendChild(box);
+      }
     }
 
     var activeGachaItems = GACHA_ITEMS;
@@ -1942,12 +1979,15 @@
       document.querySelectorAll("section.view").forEach(function(v){ v.classList.toggle("active", v.id===viewId); });
       document.querySelectorAll("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view===viewId ? "true":"false"); });
       if(viewId==="view-gacha"){ renderGacha(); }
+      if(viewId==="view-party"){ renderParty(); }
       if(viewId==="view-review"){ renderReview(); }
       if(viewId==="view-data"){ renderStats(); }
     }
     document.querySelectorAll("nav.tabs button").forEach(function(b){
       b.addEventListener("click", function(){ switchView(b.dataset.view); });
     });
+    var peb = $("partyEditBtn"); if(peb) peb.addEventListener("click", function(){ switchView("view-party"); });
+    var pbb = $("partyBackBtn"); if(pbb) pbb.addEventListener("click", function(){ switchView("view-gacha"); });
 
     function renderChips(){
       $("chipTotal").textContent = state.total;
@@ -3263,6 +3303,7 @@
       $("loginArea").hidden = !hasKey || loggedIn;
       $("accountArea").hidden = !loggedIn;
       $("mainTabs").style.display = loggedIn ? "" : "none";
+      var ppc = $("partyPreviewCard"); if(ppc) ppc.style.display = loggedIn ? "" : "none";
       document.querySelectorAll("section.view").forEach(function(v){ v.style.display = loggedIn ? "" : "none"; });
       if(hasKey) refreshShareUI();
       if(loggedIn){
