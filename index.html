@@ -430,6 +430,7 @@
               <span class="gachaBtnWrap"><span class="speechBubble">最後の1枠★4確定！</span><button class="btn gold" id="gachaBtn10" type="button">10連ガチャ（チケット10枚・最後は★4確定）</button></span>
             </div>
             <p class="gachaMsg" id="gachaMsg" role="status"></p>
+            <p class="note" id="adminTestWrap" hidden>管理者テスト用：<button class="btn sub" id="grantAllBtn" type="button">全カードを付与（テスト）</button>　このボタンは管理者アカウントにだけ出るよ。恋人くんのアカウントには影響しないよ。</p>
             <div class="gachaResult" id="gachaResult" role="status">
               <div class="rare" id="gachaRare"></div>
               <div id="gachaIcon" style="margin:8px auto;width:56px;height:56px"></div>
@@ -2419,6 +2420,7 @@
     function renderGacha(){
       normalizeCollectionCounts();
       renderParty();
+      var atw = $("adminTestWrap"); if(atw) atw.hidden = !(sbProfile && sbProfile.is_admin);
       $("gachaTicketCount").textContent = state.tickets;
       var unownedCount = unownedGachaPool().length;
       $("gachaBtn").disabled = state.tickets <= 0 || unownedCount <= 0;
@@ -2519,6 +2521,21 @@
         colFilter.sort = $("colSort").value;
         renderGacha();
       });
+    });
+    var gab = $("grantAllBtn");
+    if(gab) gab.addEventListener("click", function(){
+      if(!(sbProfile && sbProfile.is_admin)) return;
+      guardExtras();
+      var jobs = [];
+      activeGachaItems.forEach(function(it){
+        if(!((state.collection[it.name] || 0) > 0)){
+          state.collection[it.name] = 1;
+          if(sbSession) jobs.push(saveUserGacha(it).catch(function(){ return null; }));
+        }
+      });
+      saveLocalBackup();
+      Promise.all(jobs).then(function(){ renderGacha(); });
+      var gm = $("gachaMsg"); if(gm) gm.textContent = "テスト用に全カードを付与したよ。図鑑と編成で確かめてね。";
     });
     $("gachaBtn").addEventListener("click", function(){
       if(state.tickets <= 0) return;
