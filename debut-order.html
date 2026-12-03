@@ -11,8 +11,7 @@ h1{font-size:1.15rem;margin:4px 0 8px}
 p.note{font-size:.85rem;color:#B9CFC6;line-height:1.6}
 .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #2A3A33;border-radius:12px;margin-bottom:8px;background:#182420}
 .row input{width:64px;flex:none;font-size:1rem;padding:8px;border-radius:8px;border:1px solid #3A4F45;background:#0D1512;color:#EAF4EF;text-align:center}
-.row .nm{font-weight:700;font-size:.92rem;line-height:1.35}
-.row .meta{font-size:.74rem;color:#9FB8AC}
+.row .nm{font-weight:700;font-size:.95rem;line-height:1.35}
 button{font-size:.95rem;font-weight:800;border-radius:999px;padding:10px 16px;border:2px solid #2DD4BF;background:#123B36;color:#7DF0DC;cursor:pointer;margin:6px 6px 6px 0}
 button.primary{background:#2DD4BF;color:#06231F}
 textarea{width:100%;box-sizing:border-box;min-height:180px;border-radius:12px;border:1px solid #3A4F45;background:#0D1512;color:#EAF4EF;padding:10px;font-size:.85rem}
@@ -21,7 +20,7 @@ textarea{width:100%;box-sizing:border-box;min-height:180px;border-radius:12px;bo
 </head>
 <body>
 <h1>鏡音リン 登場順 入力リスト</h1>
-<p class='note'>クイズアプリの「登場順」ソート用だよ。ゲームに登場した順に、古いものから 1・2・3… と番号を入れてくれたまえ。途中まででも大丈夫。入力はこの端末に自動で保存されるよ。終わったら下の「書き出し」を押して、出てきた文をそのまま類に送ってくれたまえ。</p>
+<p class='note'>カード名の横の欄に、登場順の数字だけを入れてくれたまえ。古いものから 1・2・3… の順だよ。途中まででも大丈夫。入力はこの端末に自動で保存されるよ。終わったら下の「書き出し」を押して、出てきた文をそのまま類に送ってくれたまえ。</p>
 <p class='note' id='count'></p>
 <div class='sticky'><button id='sortBtn' type='button'>番号順に並べ替えて確認</button><button id='resetSortBtn' type='button'>元の並びに戻す</button></div>
 <div id='list'></div>
@@ -30,17 +29,17 @@ textarea{width:100%;box-sizing:border-box;min-height:180px;border-radius:12px;bo
 <button id='copyBtn' type='button'>コピーする</button>
 <textarea id='out' readonly placeholder='ここに書き出しが出ます'></textarea>
 <script>
-var CARDS = [{"name":"きらめく笑顔の先には","rare":"★4","birthday":false,"desc":"ノーモアフィクションイベ"},{"name":"重なる想いと歌声","rare":"★4","birthday":false,"desc":"正解イベ"},{"name":"やることがいっぱい！？","rare":"★4","birthday":false,"desc":"天指"},{"name":"まねっこダンシング♪","rare":"★4","birthday":false,"desc":"ドリーマーズビートイベ"},{"name":"リンがついてるよ！","rare":"★4","birthday":false,"desc":"わんだぴょい"},{"name":"頑張るあなたへエールを","rare":"★4","birthday":false,"desc":"ぱっつんポニテ正月ビビリン"},{"name":"小さな守護者","rare":"★4","birthday":false,"desc":"征け"},{"name":"お楽しみ委員の本領発揮♪","rare":"★4","birthday":false,"desc":"透明なパレットイベ"},{"name":"友情キューピッド","rare":"★4","birthday":false,"desc":"けも"},{"name":"届けたい歌声","rare":"★4","birthday":false,"desc":"ノマドイベ"},{"name":"最前列で応援！","rare":"★4","birthday":false,"desc":"WL1"},{"name":"傲慢な王女","rare":"★4","birthday":false,"desc":"悪ノ大罪"},{"name":"メリーゴーランドでいえーい！","rare":"★4","birthday":false,"desc":"WL2"},{"name":"よしよしノーサンキュー！","rare":"★4","birthday":false,"desc":"WD"},{"name":"おめかしは難しい","rare":"★4","birthday":false,"desc":"奏バナー混合(ロリータ)"},{"name":"夢も膨らむ山盛りブドウ","rare":"★4","birthday":false,"desc":"日野森天馬旅行混合"},{"name":"わたしの知らない『わたし』達","rare":"★4","birthday":false,"desc":"ブルフェス"},{"name":"初めての轟音","rare":"★4","birthday":false,"desc":"エンパープルイベ"},{"name":"スクリーンに照らされて","rare":"★4","birthday":false,"desc":"鯖パン"},{"name":"思い出を聞かせて","rare":"★4","birthday":false,"desc":"purposeイベ"},{"name":"もうひとりのわたし","rare":"★4","birthday":false,"desc":"ダショミクバチャイベ"},{"name":"いがみ合いヒートアップ","rare":"★4","birthday":false,"desc":"恒常ビビリン"},{"name":"おてんばなメロディー","rare":"★4","birthday":false,"desc":"フロムトーキョーイベ"},{"name":"もっと頼ってほしいんだ♪","rare":"★4","birthday":false,"desc":"イフイベ"},{"name":"仲直りのかけ橋","rare":"★4","birthday":false,"desc":"カラフェス"},{"name":"アルバムのあの子","rare":"★4","birthday":false,"desc":"再生イベ"},{"name":"キミの笑顔のために","rare":"★4","birthday":false,"desc":"モア！ジャンプ！モア！イベ"},{"name":"上映中はお静かに！","rare":"★4","birthday":false,"desc":"街イベ"},{"name":"リンちゃん達にお任せあれ！","rare":"★4","birthday":false,"desc":"下剋上イベ"},{"name":"獅子舞ロボと鬼ごっこ","rare":"★4","birthday":false,"desc":"正月ダショリン"},{"name":"Happy Anniversary！！","rare":"バースデー","birthday":true,"desc":"2021バースデー"},{"name":"Happy Anniversary！！2022","rare":"バースデー","birthday":true,"desc":"2022バースデー"},{"name":"Happy Anniversary！！2023","rare":"バースデー","birthday":true,"desc":"2023バースデー"},{"name":"Happy Anniversary！！2024","rare":"バースデー","birthday":true,"desc":"2024バースデー"},{"name":"Happy Anniversary！！2025","rare":"バースデー","birthday":true,"desc":"2025バースデー"},{"name":"届かない声","rare":"★3","birthday":false,"desc":"D/N/Aイベ"},{"name":"届けたい気持ちをのせて！","rare":"★3","birthday":false,"desc":"キラーイベ"},{"name":"アイドル・オン・ケーキ♪","rare":"★3","birthday":false,"desc":"VD"},{"name":"出会いの意味を探して","rare":"★3","birthday":false,"desc":"限りなく灰色へ"},{"name":"口にできない言葉","rare":"★3","birthday":false,"desc":"Voicesイベ"},{"name":"輝くステージ","rare":"★3","birthday":false,"desc":"恒常"},{"name":"スマイルナイトタイム！","rare":"★3","birthday":false,"desc":"トンデモワンダーズイベ"},{"name":"作戦成功・ハイタッチ！","rare":"★3","birthday":false,"desc":"穂波バナージュンブラ"},{"name":"こぼれた安堵","rare":"★3","birthday":false,"desc":"最新イベ"},{"name":"ステージのセカイ","rare":"★2","birthday":false,"desc":"恒常"},{"name":"謎の道、発見！？","rare":"★2","birthday":false,"desc":"モモWL1"},{"name":"インテリシティガール","rare":"★2","birthday":false,"desc":"ショタル"},{"name":"セカイを描いて、彩って","rare":"★2","birthday":false,"desc":"25時の情熱イベ"},{"name":"feat.リトルツインスターズ","rare":"★2","birthday":false,"desc":"サンリオ"},{"name":"ポップ・アウト・セカイ","rare":"★2","birthday":false,"desc":"Beat Eaterイベ"},{"name":"風船で飾り付け♪","rare":"★2","birthday":false,"desc":"ビビルカバナーバチャイベ"},{"name":"緊張をほぐすおまじない","rare":"★2","birthday":false,"desc":"Sympathyイベ"},{"name":"bloomy idol♪","rare":"★2","birthday":false,"desc":"ニゴミクバナーバチャイベ"},{"name":"レッツ・エンジョイ文化祭♪","rare":"★2","birthday":false,"desc":"宮女文化祭混合イベ"},{"name":"Origin Style","rare":"★2","birthday":false,"desc":"恒常"},{"name":"Brand New Stage","rare":"★2","birthday":false,"desc":"BNW"},{"name":"Let's enjoy the movie!","rare":"★2","birthday":false,"desc":"チケット交換"},{"name":"はじける元気！","rare":"★1","birthday":false,"desc":"恒常"}];
+var NAMES = ["きらめく笑顔の先には","重なる想いと歌声","やることがいっぱい！？","まねっこダンシング♪","リンがついてるよ！","頑張るあなたへエールを","小さな守護者","お楽しみ委員の本領発揮♪","友情キューピッド","届けたい歌声","最前列で応援！","傲慢な王女","メリーゴーランドでいえーい！","よしよしノーサンキュー！","おめかしは難しい","夢も膨らむ山盛りブドウ","わたしの知らない『わたし』達","初めての轟音","スクリーンに照らされて","思い出を聞かせて","もうひとりのわたし","いがみ合いヒートアップ","おてんばなメロディー","もっと頼ってほしいんだ♪","仲直りのかけ橋","アルバムのあの子","キミの笑顔のために","上映中はお静かに！","リンちゃん達にお任せあれ！","獅子舞ロボと鬼ごっこ","Happy Anniversary！！","Happy Anniversary！！2022","Happy Anniversary！！2023","Happy Anniversary！！2024","Happy Anniversary！！2025","届かない声","届けたい気持ちをのせて！","アイドル・オン・ケーキ♪","出会いの意味を探して","口にできない言葉","輝くステージ","スマイルナイトタイム！","作戦成功・ハイタッチ！","こぼれた安堵","ステージのセカイ","謎の道、発見！？","インテリシティガール","セカイを描いて、彩って","feat.リトルツインスターズ","ポップ・アウト・セカイ","風船で飾り付け♪","緊張をほぐすおまじない","bloomy idol♪","レッツ・エンジョイ文化祭♪","Origin Style","Brand New Stage","Let's enjoy the movie!","はじける元気！"];
 var LS = 'debut-order-input-v1';
 var vals = {};
 try{ vals = JSON.parse(localStorage.getItem(LS) || '{}') || {}; }catch(e){ vals = {}; }
 var listEl = document.getElementById('list');
 function render(order){
   listEl.innerHTML = '';
-  var items = CARDS.map(function(c, i){ return {c: c, i: i}; });
+  var items = NAMES.map(function(name, i){ return {name: name, i: i}; });
   if(order === 'num'){
     items.sort(function(a, b){
-      var x = parseInt(vals[a.c.name] || '', 10), y = parseInt(vals[b.c.name] || '', 10);
+      var x = parseInt(vals[a.name] || '', 10), y = parseInt(vals[b.name] || '', 10);
       if(isNaN(x) && isNaN(y)) return a.i - b.i;
       if(isNaN(x)) return 1;
       if(isNaN(y)) return -1;
@@ -50,27 +49,23 @@ function render(order){
   items.forEach(function(w){
     var row = document.createElement('div'); row.className = 'row';
     var inp = document.createElement('input');
-    inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '1'; inp.placeholder = '順番';
-    inp.value = vals[w.c.name] || '';
+    inp.type = 'number'; inp.inputMode = 'numeric'; inp.min = '1'; inp.placeholder = '数字';
+    inp.value = vals[w.name] || '';
     inp.addEventListener('change', function(){
       var v = inp.value.trim();
-      if(v) vals[w.c.name] = v; else delete vals[w.c.name];
+      if(v) vals[w.name] = v; else delete vals[w.name];
       try{ localStorage.setItem(LS, JSON.stringify(vals)); }catch(e){}
       updateCount();
     });
-    var tx = document.createElement('div');
-    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = w.c.name;
-    var meta = document.createElement('div'); meta.className = 'meta';
-    meta.textContent = (w.c.birthday ? 'AN' : w.c.rare) + (w.c.desc ? ' ・ ' + w.c.desc : '');
-    tx.appendChild(nm); tx.appendChild(meta);
-    row.appendChild(inp); row.appendChild(tx);
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = w.name;
+    row.appendChild(inp); row.appendChild(nm);
     listEl.appendChild(row);
   });
   updateCount();
 }
 function updateCount(){
   var n = Object.keys(vals).length;
-  document.getElementById('count').textContent = '入力済み： ' + n + ' / ' + CARDS.length + ' 枚';
+  document.getElementById('count').textContent = '入力済み： ' + n + ' / ' + NAMES.length + ' 枚';
 }
 document.getElementById('sortBtn').addEventListener('click', function(){ render('num'); });
 document.getElementById('resetSortBtn').addEventListener('click', function(){ render('list'); });
