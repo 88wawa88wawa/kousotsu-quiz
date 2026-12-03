@@ -106,22 +106,24 @@
       .trainBtn:disabled{opacity:.5;cursor:not-allowed}
       .trainBtn.armed{background:var(--gold);color:#fff}
       .trainedTag{font-size:.74rem;font-weight:900;color:var(--gold);letter-spacing:.05em}
-      .partyGrid{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
-      .partySlot{width:104px;text-align:center}
-      .partyIconBox{width:84px;height:84px;margin:0 auto;border-radius:16px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--line)}
+      .partyGrid{display:flex;gap:8px;flex-wrap:nowrap;margin:10px 0}
+      .partySlot{flex:1 1 0;min-width:0;text-align:center}
+      .partyIconBox{width:100%!important;height:auto!important;aspect-ratio:1/1;margin:0 auto;border-radius:14px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--line)}
       .partyIconBox.sel{border-color:var(--teal)}
       .partyIconBox.empty{border-style:dashed}
-      .partyIconBox .cardArt{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
-      .partyIconBox .unitIcon{border-radius:14px}
+      .partyIconBox img.cardArt{width:100%!important;height:100%!important;max-height:none;object-fit:cover;object-position:50% 20%;border-radius:0;box-shadow:none}
+      .partyIconBox .unitIcon{width:72%;height:72%;border-radius:12px}
       .partyLvBar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0}
       .partyLvBar>i{display:block;height:100%;background:var(--teal)}
-      .partyPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-      .partyPickBtn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+      .partyPickGrid{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:10px;margin-top:8px}
+      .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0}
+      .partyPickCell .partyIconBox{cursor:pointer}
+      .partyPickCell .pkCap{font-size:.68rem;font-weight:700;margin-top:3px;line-height:1.25;word-break:break-all}
       .miniBtn{padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.74rem;font-weight:700}
-      .partyPrevIcon{width:40px;height:40px;border-radius:10px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
-      .partyPrevIcon.empty{border-style:dashed}
-      .partyPrevIcon .cardArt{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
-      .partyPrevIcon .unitIcon{width:32px;height:32px;font-size:1rem;border-radius:8px}
+      #partyPreviewIcons .partyPrevIcon{width:44px!important;height:44px!important;flex:0 0 auto;border-radius:10px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
+      #partyPreviewIcons .partyPrevIcon.empty{border-style:dashed}
+      #partyPreviewIcons .partyPrevIcon img.cardArt{width:100%!important;height:100%!important;max-height:none;object-fit:cover;object-position:50% 20%;border-radius:0;box-shadow:none}
+      #partyPreviewIcons .partyPrevIcon .unitIcon{width:78%;height:78%;font-size:.95rem;border-radius:8px}
       .gachaBtnWrap{position:relative;display:inline-block}
       .speechBubble{position:absolute;top:-32px;right:-4px;background:#f5b301;color:#2a1e00;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:2}
       .speechBubble:after{content:"";position:absolute;bottom:-6px;right:20px;border:6px solid transparent;border-top-color:#f5b301;border-bottom:0}
@@ -1836,7 +1838,7 @@
           box.title = it ? it.name : "メンバーを選ぶ";
           box.addEventListener("click", function(){ partyPickSlot = (partyPickSlot === idx) ? -1 : idx; renderParty(); });
           slot.appendChild(box);
-          var cap = document.createElement("div"); cap.style.marginTop = "4px"; cap.style.fontSize = ".8rem"; cap.style.fontWeight = "800";
+          var cap = document.createElement("div"); cap.style.marginTop = "4px"; cap.style.fontSize = ".8rem"; cap.style.fontWeight = "800"; cap.style.wordBreak = "break-all"; cap.style.lineHeight = "1.25";
           if(it){
             var lv = cardLevelOf(it), mx = cardMaxLevel(it);
             cap.textContent = it.name;
@@ -1862,17 +1864,21 @@
         var head = document.createElement("p"); head.className = "note";
         head.textContent = "入れるリンを選んでね（持っているカードだけ）。もう一度枠を押すと閉じるよ。";
         pk.appendChild(head);
-        var wrap = document.createElement("div"); wrap.className = "partyPick";
+        var wrap = document.createElement("div"); wrap.className = "partyPickGrid";
         activeGachaItems.forEach(function(it){
           if(!((state.collection[it.name] || 0) > 0)) return;
           if(state.party.indexOf(it.name) >= 0) return;
-          var b = document.createElement("button"); b.type = "button"; b.className = "partyPickBtn";
-          b.textContent = it.rare + " " + it.name + "（Lv." + cardLevelOf(it) + "）";
-          b.addEventListener("click", function(){
+          var cell = document.createElement("button"); cell.type = "button"; cell.className = "partyPickCell";
+          var ib = document.createElement("div"); ib.className = "partyIconBox";
+          setCardIcon(ib, it, true);
+          var cap = document.createElement("div"); cap.className = "pkCap";
+          cap.textContent = it.rare + " " + it.name + " Lv." + cardLevelOf(it);
+          cell.appendChild(ib); cell.appendChild(cap);
+          cell.addEventListener("click", function(){
             if(state.party[partyPickSlot]) state.party[partyPickSlot] = it.name; else state.party.push(it.name);
             partyPickSlot = -1; saveLocalBackup(); renderParty();
           });
-          wrap.appendChild(b);
+          wrap.appendChild(cell);
         });
         if(!wrap.children.length){ var none = document.createElement("p"); none.className = "note"; none.textContent = "入れられるカードがないよ。ガチャで新しいリンをゲットしよう。"; pk.appendChild(none); }
         pk.appendChild(wrap);
