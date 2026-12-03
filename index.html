@@ -106,6 +106,18 @@
       .trainBtn:disabled{opacity:.5;cursor:not-allowed}
       .trainBtn.armed{background:var(--gold);color:#fff}
       .trainedTag{font-size:.74rem;font-weight:900;color:var(--gold);letter-spacing:.05em}
+      .partyGrid{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+      .partySlot{width:104px;text-align:center}
+      .partyIconBox{width:84px;height:84px;margin:0 auto;border-radius:16px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--line)}
+      .partyIconBox.sel{border-color:var(--teal)}
+      .partyIconBox.empty{border-style:dashed}
+      .partyIconBox .cardArt{width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
+      .partyIconBox .unitIcon{border-radius:14px}
+      .partyLvBar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0}
+      .partyLvBar>i{display:block;height:100%;background:var(--teal)}
+      .partyPick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+      .partyPickBtn{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:700}
+      .miniBtn{padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.74rem;font-weight:700}
       .artToggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
       .artToggle button{font-size:.74rem;font-weight:700;padding:4px 10px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
       .artToggle button[aria-pressed="true"]{background:var(--gold);color:#fff}
@@ -417,6 +429,12 @@
             </div>
           </div>
           <p class="note">カード情報の出典：<a href="https://game8.jp/pjsekai/546276" target="_blank" rel="noopener">Game8（鏡音リン カード一覧）</a>／排出率：<a href="https://appmedia.jp/pjsekai/5397970" target="_blank" rel="noopener">AppMedia（ガチャ排出確率）</a>（2026年12月2日確認）。</p>
+        </div>
+        <div class="card">
+          <h2>パーティ（5人まで）</h2>
+          <p class="note">ゲットしたリンで5人パーティが組めるよ。枠を押して、持っているカードからメンバーを選んでね。パーティに入れたリンは、クイズに正解すると経験値がたまってレベルが上がるよ。最大レベルはレアリティごとに違うよ（★1：Lv.10／★2：Lv.20／★3：Lv.30／★4・バースデー：Lv.50）。特訓とは別の仕組みで、特訓はレベルに関係なくいつでもできるよ。</p>
+          <div class="partyGrid" id="partyGrid"></div>
+          <div id="partyPicker"></div>
         </div>
         <div class="card">
           <h2>コレクション図鑑（鏡音リン）</h2>
@@ -1471,6 +1489,8 @@
       if(!state.bookmarks || typeof state.bookmarks !== "object") state.bookmarks = {};
       if(!state.trained || typeof state.trained !== "object") state.trained = {};
       if(!state.artView || typeof state.artView !== "object") state.artView = {};
+      if(!Array.isArray(state.party)) state.party = [];
+      if(!state.cardExp || typeof state.cardExp !== "object") state.cardExp = {};
     }
 
     /* ---------- ガチャアイテム（鏡音リン カード） ----------
@@ -1751,6 +1771,92 @@
       return activeGachaItems.length > 0 && activeGachaItems.every(function(it){ return (state.collection[it.name] || 0) > 0; });
     }
 
+    /* ---------- パーティ（2026-12-03追加） ----------
+       ゲットしたリンで5人パーティを組める。パーティのリンは、クイズに正解するたびに
+       プレイヤーと同じだけ経験値がたまり、レベルが上がる。最大レベルはレアリティごとに違う。
+       特訓とは独立した仕組み（特訓はレベル不問・チケット消費）。保存は端末バックアップ中心で、
+       サーバー読み込み時も端末バックアップ分と合体して消えないようにする。 */
+    var PARTY_MAX = 5;
+    var CARD_EXP_PER_LEVEL = 30;
+    var lastPartyUps = [];
+    function cardMaxLevel(it){ if(!it) return 10; if(it.birthday || it.stars === 4) return 50; if(it.stars === 3) return 30; if(it.stars === 2) return 20; return 10; }
+    function cardExpOf(it){ return (state.cardExp && state.cardExp[it.name]) || 0; }
+    function cardLevelOf(it){ var lv = Math.floor(cardExpOf(it) / CARD_EXP_PER_LEVEL) + 1; var mx = cardMaxLevel(it); return lv > mx ? mx : lv; }
+    function itemByName(name){ var found = null; activeGachaItems.forEach(function(it){ if(it.name === name) found = it; }); return found; }
+    function partyMembers(){ guardExtras(); return state.party.map(itemByName).filter(function(it){ return it && (state.collection[it.name] || 0) > 0; }); }
+    function gainPartyExp(amount){
+      var ups = [];
+      partyMembers().forEach(function(it){
+        var before = cardLevelOf(it);
+        var cap = (cardMaxLevel(it) - 1) * CARD_EXP_PER_LEVEL;
+        state.cardExp[it.name] = Math.min(cap, cardExpOf(it) + amount);
+        var after = cardLevelOf(it);
+        if(after > before) ups.push(it.name + " が Lv." + after + " に上がった！");
+      });
+      return ups;
+    }
+    var partyPickSlot = -1;
+    function renderParty(){
+      var grid = $("partyGrid"); if(!grid) return;
+      guardExtras();
+      var seen = {};
+      state.party = state.party.filter(function(n){ if(seen[n]) return false; seen[n] = 1; var it = itemByName(n); return it && (state.collection[n] || 0) > 0; }).slice(0, PARTY_MAX);
+      grid.innerHTML = "";
+      for(var i = 0; i < PARTY_MAX; i++){
+        (function(idx){
+          var slot = document.createElement("div"); slot.className = "partySlot";
+          var name = state.party[idx];
+          var it = name ? itemByName(name) : null;
+          var box = document.createElement("div");
+          box.className = "partyIconBox" + (partyPickSlot === idx ? " sel" : "") + (it ? "" : " empty");
+          if(it) setCardIcon(box, it, true);
+          else box.innerHTML = "<span style=\"font-weight:900\">あき</span>";
+          box.title = it ? it.name : "メンバーを選ぶ";
+          box.addEventListener("click", function(){ partyPickSlot = (partyPickSlot === idx) ? -1 : idx; renderParty(); });
+          slot.appendChild(box);
+          var cap = document.createElement("div"); cap.style.marginTop = "4px"; cap.style.fontSize = ".8rem"; cap.style.fontWeight = "800";
+          if(it){
+            var lv = cardLevelOf(it), mx = cardMaxLevel(it);
+            cap.textContent = it.name;
+            var sub = document.createElement("div"); sub.style.fontSize = ".74rem"; sub.style.fontWeight = "700";
+            sub.textContent = it.rare + " Lv." + lv + " / " + mx + (isTrained(it) ? " ・ 特訓済み" : "");
+            var bar = document.createElement("div"); bar.className = "partyLvBar";
+            var fill = document.createElement("i");
+            fill.style.width = (lv >= mx ? 100 : Math.round(((cardExpOf(it) % CARD_EXP_PER_LEVEL) / CARD_EXP_PER_LEVEL) * 100)) + "%";
+            bar.appendChild(fill);
+            var rm = document.createElement("button"); rm.type = "button"; rm.className = "miniBtn"; rm.textContent = "外す";
+            rm.addEventListener("click", function(){ state.party.splice(idx, 1); partyPickSlot = -1; saveLocalBackup(); renderParty(); });
+            slot.appendChild(cap); slot.appendChild(sub); slot.appendChild(bar); slot.appendChild(rm);
+          } else {
+            cap.textContent = "メンバー未設定";
+            slot.appendChild(cap);
+          }
+          grid.appendChild(slot);
+        })(i);
+      }
+      var pk = $("partyPicker"); if(!pk) return;
+      pk.innerHTML = "";
+      if(partyPickSlot >= 0){
+        var head = document.createElement("p"); head.className = "note";
+        head.textContent = "入れるリンを選んでね（持っているカードだけ）。もう一度枠を押すと閉じるよ。";
+        pk.appendChild(head);
+        var wrap = document.createElement("div"); wrap.className = "partyPick";
+        activeGachaItems.forEach(function(it){
+          if(!((state.collection[it.name] || 0) > 0)) return;
+          if(state.party.indexOf(it.name) >= 0) return;
+          var b = document.createElement("button"); b.type = "button"; b.className = "partyPickBtn";
+          b.textContent = it.rare + " " + it.name + "（Lv." + cardLevelOf(it) + "）";
+          b.addEventListener("click", function(){
+            if(state.party[partyPickSlot]) state.party[partyPickSlot] = it.name; else state.party.push(it.name);
+            partyPickSlot = -1; saveLocalBackup(); renderParty();
+          });
+          wrap.appendChild(b);
+        });
+        if(!wrap.children.length){ var none = document.createElement("p"); none.className = "note"; none.textContent = "入れられるカードがないよ。ガチャで新しいリンをゲットしよう。"; pk.appendChild(none); }
+        pk.appendChild(wrap);
+      }
+    }
+
     var activeGachaItems = GACHA_ITEMS;
     /* ---------- 状態 ---------- */
     function freshState(){
@@ -1759,7 +1865,7 @@
         total:0, correct:0, correctSinceTicket:0, tickets:0, setsCompleted:0,
         xp:0, streakAll:0, bestStreakAll:0, completeShown:false,
         subjects:{}, collection:{}, seen:{},
-        cleared:{}, seenQ:{}, bookmarks:{}, trained:{}, artView:{}
+        cleared:{}, seenQ:{}, bookmarks:{}, trained:{}, artView:{}, party:[], cardExp:{}
       };
     }
     /* ---------- ランク（経験値） ----------
@@ -1994,6 +2100,7 @@
       if(isOk){ entry.ok = true; state.cleared[currentQuestionId] = true; }
       setResults.push({ id: currentQuestionId, result: kind });
       var xpGain = 0, xpBonus = false, rankBefore = rankOf(state.xp || 0).current.lv;
+      lastPartyUps = [];
       if(isOk){
         state.correct++; st.correct++; st.blockCorrect++;
         setCorrect++;
@@ -2004,6 +2111,7 @@
         if(state.streakAll % 5 === 0){ xpGain += 10; xpBonus = true; }
         state.xp = (state.xp || 0) + xpGain;
         setXp += xpGain;
+        lastPartyUps = gainPartyExp(xpGain);
       }
       if(!isOk){ st.streak = 0; state.streakAll = 0; }
       var rb = $("resultBox");
@@ -2011,7 +2119,7 @@
       rb.className = "result show " + (isOk ? "ok" : (kind === "skip" ? "skip" : "ng"));
       if(isOk){
         $("resultTitle").textContent = "正解！ よくできました";
-        $("resultExplain").textContent = currentQuestion.e + " 経験値 +" + xpGain + " XP" + (xpBonus ? "（5連続正解ボーナス +10 XP を含む）" : "") + "！ この問題はクリアしたので、もう出てきません。";
+        $("resultExplain").textContent = currentQuestion.e + " 経験値 +" + xpGain + " XP" + (xpBonus ? "（5連続正解ボーナス +10 XP を含む）" : "") + "！ この問題はクリアしたので、もう出てきません。" + (lastPartyUps.length ? " パーティの" + lastPartyUps.join(" ") : "");
       } else if(kind === "skip"){
         $("resultTitle").textContent = "正解は「" + correctText + "」";
         $("resultExplain").textContent = currentQuestion.e + " 「わからない」は正解にはならないけれど、だいじょうぶ。解説を読んだら、次に進もう。";
@@ -2264,6 +2372,7 @@
     var colFilter = { rare:"all", attr:"all", unit:"all", owned:"all", sort:"rare-desc" };
     function renderGacha(){
       normalizeCollectionCounts();
+      renderParty();
       $("gachaTicketCount").textContent = state.tickets;
       var unownedCount = unownedGachaPool().length;
       $("gachaBtn").disabled = state.tickets <= 0 || unownedCount <= 0;
@@ -2950,6 +3059,12 @@
       }
       if(bs.artView && typeof bs.artView === "object"){
         Object.keys(bs.artView).forEach(function(k){ if(!state.artView[k]) state.artView[k] = bs.artView[k]; });
+      }
+      if(Array.isArray(bs.party) && bs.party.length && (!state.party || !state.party.length)){
+        state.party = bs.party.slice(0, PARTY_MAX);
+      }
+      if(bs.cardExp && typeof bs.cardExp === "object"){
+        Object.keys(bs.cardExp).forEach(function(k){ if((bs.cardExp[k] || 0) > (state.cardExp[k] || 0)) state.cardExp[k] = bs.cardExp[k]; });
       }
     }
     function loadFromServer(){
