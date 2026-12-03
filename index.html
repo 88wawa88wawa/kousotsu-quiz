@@ -2445,37 +2445,57 @@
         box.appendChild(el);
       }
     }
-    function launchCrackers(){
-      var box = document.getElementById("confettiBox");
-      if(!box || !box.animate) return;
+    /* 画面全体の紙吹雪＋クラッカー（Canvas Confetti風の自前実装。ポップアップの外、画面いっぱいに広がる） */
+    function launchFullScreenConfetti(){
+      try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+      var old = document.getElementById("fxCanvas"); if(old) old.remove();
+      var cv = document.createElement("canvas"); cv.id = "fxCanvas";
+      cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999";
+      document.body.appendChild(cv);
+      var ctx = cv.getContext("2d");
+      var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
       var colors = ["#f59e0b","#ef4444","#3b82f6","#22c55e","#a855f7","#ec4899","#facc15"];
+      var parts = [];
+      function add(x, y, vx, vy, g, life, size, shape){
+        parts.push({ x:x, y:y, vx:vx, vy:vy, g:g, life:life, max:life, size:size, rot:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3, color:colors[(Math.random()*colors.length)|0], shape:shape });
+      }
+      /* クラッカー：両下角から放射状に噴き出す */
       [0, 1].forEach(function(side){
-        for(var i = 0; i < 22; i++){
-          var el = document.createElement("i");
-          el.style.left = side ? "96%" : "2%";
-          el.style.top = "auto";
-          el.style.bottom = "6px";
-          el.style.background = colors[(i + side * 3) % colors.length];
-          box.appendChild(el);
+        for(var i = 0; i < 70; i++){
           var dir = side ? -1 : 1;
-          var dx = dir * (60 + Math.random() * 190);
-          var up = 120 + Math.random() * 190;
-          var dy = 60 + Math.random() * 160;
-          var rot = (Math.random() * 720 - 360) + "deg";
-          var anim = el.animate([
-            { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-            { transform: "translate(" + (dx * 0.7) + "px," + (-up) + "px) rotate(" + rot + ")", opacity: 1, offset: 0.45 },
-            { transform: "translate(" + dx + "px," + dy + "px) rotate(" + rot + ")", opacity: 0 }
-          ], { duration: 1300 + Math.random() * 700, easing: "cubic-bezier(.17,.67,.35,1)" });
-          (function(node, a){ a.onfinish = function(){ node.remove(); }; })(el, anim);
+          add(side ? W - 10 : 10, H - 10, dir * (1 + Math.random() * 5.4), -(6 + Math.random() * 7.5), 0.16, 110 + Math.random() * 50, 5 + Math.random() * 5, "rect");
         }
       });
+      var rainLeft = 140, start = null;
+      function frame(ts){
+        if(!start) start = ts;
+        ctx.clearRect(0, 0, W, H);
+        if(rainLeft > 0 && ts - start < 1700){
+          for(var j = 0; j < 4 && rainLeft > 0; j++){
+            add(Math.random() * W, -12, (Math.random() - 0.5) * 0.8, 1 + Math.random() * 1.6, 0.015, 200, 5 + Math.random() * 5, Math.random() < 0.3 ? "circ" : "rect");
+            rainLeft--;
+          }
+        }
+        parts = parts.filter(function(p){ return p.life > 0 && p.y < H + 30; });
+        parts.forEach(function(p){
+          p.vy += p.g;
+          p.x += p.vx + Math.sin((p.max - p.life) * 0.08) * 0.6;
+          p.y += p.vy; p.rot += p.vr; p.life--;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 40));
+          ctx.fillStyle = p.color;
+          if(p.shape === "circ"){ ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill(); }
+          else ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          ctx.restore();
+        });
+        if(parts.length > 0 || (rainLeft > 0 && ts - start < 1700)) requestAnimationFrame(frame);
+        else cv.remove();
+      }
+      requestAnimationFrame(frame);
     }
     function showCompleteCelebration(){
-      buildConfetti();
       $("completeOverlay").classList.add("show");
-      launchCrackers();
-      setTimeout(launchCrackers, 450);
+      launchFullScreenConfetti();
     }
     var LS_COMPLETE_SHOWN = "kousotsu_complete_shown";
     function completeShownKey(){
