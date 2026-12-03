@@ -124,9 +124,11 @@
       .partyIconBox .unitIcon{width:72%;height:72%;border-radius:12px}
       .partyLvBar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0}
       .partyLvBar>i{display:block;height:100%;background:var(--teal)}
-      .partyPickGrid{display:grid;grid-template-columns:repeat(auto-fill,72px);gap:10px;margin-top:8px}
-      .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0}
-      .partyPickCell .partyIconBox{cursor:pointer}
+      .partyLvText{display:inline-block;margin-top:5px;font-size:.78rem;font-weight:800;color:var(--teal);background:linear-gradient(transparent 62%, rgba(45,212,191,.35) 62%);padding:0 3px;line-height:1.5}
+      .partyBtnRow{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+      .partyPickGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start}
+      .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0;width:100%}
+      .partyPickCell .partyIconBox{cursor:pointer;width:100%}
       .partyPickCell .pkCap{font-size:.68rem;font-weight:700;margin-top:3px;line-height:1.25;word-break:break-all}
       .miniBtn{padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.74rem;font-weight:700}
       #partyPreviewIcons .partyPrevIcon{flex:1 1 0;width:auto!important;height:auto!important;aspect-ratio:1/1;max-width:92px;border-radius:10px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
@@ -473,7 +475,7 @@
               <select id="colFilterRare" aria-label="レアリティで絞り込む">
                 <option value="all">すべて</option>
                 <option value="4">★4</option>
-                <option value="bd">バースデー</option>
+                <option value="bd">BD</option>
                 <option value="3">★3</option>
                 <option value="2">★2</option>
                 <option value="1">★1</option>
@@ -537,6 +539,7 @@
             <p style="margin:0">★リンのレベル<br />クイズに正解する度に経験値がたまってレベルが上がります。<br />最大レベルは本家と同様。<br />（★1：Lv.20／★2：Lv.30／★3：Lv.50／★4・バースデー：Lv.60）<br />また、本家と違って特訓にはレベルは必要なく、Lv.1でも特訓可能です！</p>
           </div>
           <div class="partyGrid" id="partyGrid"></div>
+          <div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>
           <div id="partyPicker"></div>
           <div class="btnrow" style="margin-top:12px">
             <button class="btn sub" id="partyBackBtn" type="button">もどる</button>
@@ -1584,6 +1587,7 @@
       var a = attrOf(it);
       return '<span class="attrChip"><span class="attrDot" style="background:' + a.color + '"></span>属性：' + (it.attr || "未確認") + "</span>";
     }
+    function rareLabel(it){ return (it && it.birthday) ? "BD" : (it ? it.rare : ""); }
     function subunitOf(it){ if(it && it.birthday) return SUBUNITS.none; return SUBUNITS[it.subunitKey] || SUBUNITS.unknown; }
     /* 属性アイコン（本家風のオリジナルSVG。テキストは出さず、絵の左上に小さく重ねる） */
     var ATTR_SVGS = {
@@ -1941,7 +1945,7 @@
           var it = name ? itemByName(name) : null;
           var box = document.createElement("div");
           box.className = "partyIconBox" + (partyPickSlot === idx ? " sel" : "") + (it ? "" : " empty");
-          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); if(canSwapArt(it)) box.appendChild(makeArtSwapBtn(it, false, function(){ renderParty(); })); }
+          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); }
           else box.innerHTML = "<span style=\"font-weight:900;font-size:1.7rem;color:#9aa5a1;line-height:1\">+</span>";
           box.title = it ? it.name : "メンバーを選ぶ";
           box.addEventListener("click", function(){ partyPickSlot = (partyPickSlot === idx) ? -1 : idx; renderParty(); });
@@ -1949,16 +1953,28 @@
           var cap = document.createElement("div"); cap.style.marginTop = "4px"; cap.style.fontSize = ".8rem"; cap.style.fontWeight = "800"; cap.style.wordBreak = "break-all"; cap.style.lineHeight = "1.25";
           if(it){
             var lv = cardLevelOf(it), mx = cardMaxLevel(it);
-            cap.textContent = it.name;
-            var sub = document.createElement("div"); sub.style.fontSize = ".74rem"; sub.style.fontWeight = "700";
-            sub.textContent = it.rare + " Lv." + lv + " / " + mx + (isTrained(it) ? " ・ 特訓済み" : "");
+            var lvLine = document.createElement("div");
+            var lvSpan = document.createElement("span"); lvSpan.className = "partyLvText";
+            lvSpan.textContent = "Lv." + lv + " / " + mx;
+            lvLine.appendChild(lvSpan);
             var bar = document.createElement("div"); bar.className = "partyLvBar";
             var fill = document.createElement("i");
             fill.style.width = (lv >= mx ? 100 : Math.round(((cardExpOf(it) % CARD_EXP_PER_LEVEL) / CARD_EXP_PER_LEVEL) * 100)) + "%";
             bar.appendChild(fill);
+            var btnRow = document.createElement("div"); btnRow.className = "partyBtnRow";
             var rm = document.createElement("button"); rm.type = "button"; rm.className = "miniBtn"; rm.textContent = "外す";
             rm.addEventListener("click", function(){ state.party.splice(idx, 1); partyPickSlot = -1; saveLocalBackup(); renderParty(); });
-            slot.appendChild(cap); slot.appendChild(sub); slot.appendChild(bar); slot.appendChild(rm);
+            btnRow.appendChild(rm);
+            if(canSwapArt(it)){
+              var sw = document.createElement("button"); sw.type = "button"; sw.className = "miniBtn"; sw.textContent = "特訓切替";
+              sw.addEventListener("click", function(){
+                guardExtras();
+                state.artView[it.name] = artModeOf(it) === "after" ? "before" : "after";
+                saveLocalBackup(); renderParty();
+              });
+              btnRow.appendChild(sw);
+            }
+            slot.appendChild(lvLine); slot.appendChild(bar); slot.appendChild(btnRow);
           } else {
             cap.textContent = "メンバー未設定";
             slot.appendChild(cap);
@@ -1978,7 +1994,7 @@
           setCardIcon(ib, it, true, false, artModeOf(it));
           addAttrBadge(ib, it);
           var cap = document.createElement("div"); cap.className = "pkCap";
-          cap.textContent = it.rare + " " + it.name + " Lv." + cardLevelOf(it);
+          cap.textContent = rareLabel(it) + " " + it.name + " Lv." + cardLevelOf(it);
           cell.appendChild(ib); cell.appendChild(cap);
           cell.addEventListener("click", function(){
             if(state.party[partyPickSlot]) state.party[partyPickSlot] = it.name; else state.party.push(it.name);
@@ -2627,7 +2643,19 @@
           chip.remove();
         }
         d.querySelector(".attrBox").innerHTML = "";
-        d.querySelector(".ct").textContent = it.rare + " ・ " + (n>0 ? "所持" : "未所持");
+        d.querySelector(".ct").textContent = rareLabel(it) + " ・ " + (n>0 ? "所持" : "未所持");
+        if(n > 0){
+          var lvW = document.createElement("div");
+          var lvS = document.createElement("span"); lvS.className = "partyLvText";
+          var clv = cardLevelOf(it), cmx = cardMaxLevel(it);
+          lvS.textContent = "Lv." + clv + " / " + cmx;
+          var cbar = document.createElement("div"); cbar.className = "partyLvBar";
+          var cfill = document.createElement("i");
+          cfill.style.width = (clv >= cmx ? 100 : Math.round(((cardExpOf(it) % CARD_EXP_PER_LEVEL) / CARD_EXP_PER_LEVEL) * 100)) + "%";
+          cbar.appendChild(cfill);
+          lvW.appendChild(lvS); lvW.appendChild(cbar);
+          d.insertBefore(lvW, d.querySelector(".trainBox"));
+        }
         grid.appendChild(d);
       });
     }
@@ -2651,7 +2679,7 @@
         return;
       }
       var tag = document.createElement("div");
-      tag.className = "trainedTag"; tag.textContent = "★ 特訓済み ★";
+      tag.className = "trainedTag"; tag.textContent = "特訓済み";
       box.appendChild(tag);
     }
     ["colFilterRare","colFilterAttr","colFilterUnit","colFilterOwned","colSort"].forEach(function(id){
@@ -2742,7 +2770,7 @@
       }
       if(canSwapArt(zoomItem)) wrap.appendChild(makeArtSwapBtn(zoomItem, true, function(){ renderZoom(); renderGacha(); }));
       $("zoomName").textContent = zoomItem.name;
-      $("zoomMeta").textContent = zoomItem.rare + " ・ " + subunitOf(zoomItem).name + " ・ " + (zoomItem.attr || "未確認") + (trained ? " ・ 特訓済み" : "");
+      $("zoomMeta").textContent = rareLabel(zoomItem) + " ・ " + subunitOf(zoomItem).name + " ・ " + (zoomItem.attr || "未確認") + (trained ? " ・ 特訓済み" : "");
     }
     function openCardZoom(it){
       zoomItem = it;
@@ -2769,7 +2797,7 @@
       state.collection[item.name] = 1;
       $("gachaMsg").textContent = "";
       $("gachaResult10").classList.remove("show");
-      $("gachaRare").textContent = item.rare;
+      $("gachaRare").textContent = rareLabel(item);
       setCardIcon($("gachaIcon"), item, false);
       $("gachaItem").textContent = item.name;
       $("gachaDesc").textContent = "説明：" + (item.desc || "");
@@ -2804,7 +2832,7 @@
         var d = document.createElement("div");
         d.className = "gacha10Item" + (idx === 9 ? " guaranteed" : "");
         d.innerHTML = '<div class="rare"></div><div class="ic"></div><div class="nm"></div><div class="tag"></div>';
-        d.querySelector(".rare").textContent = it.rare;
+        d.querySelector(".rare").textContent = rareLabel(it);
         setCardIcon(d.querySelector(".ic"), it, true);
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".tag").textContent = idx === 9 ? "★4確定枠" : "";
