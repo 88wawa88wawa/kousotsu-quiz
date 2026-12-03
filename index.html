@@ -432,7 +432,7 @@
         </div>
         <div class="card">
           <h2>パーティ（5人まで）</h2>
-          <p class="note">ゲットしたリンで5人パーティが組めるよ。枠を押して、持っているカードからメンバーを選んでね。パーティに入れたリンは、クイズに正解すると経験値がたまってレベルが上がるよ。最大レベルはレアリティごとに違うよ（★1：Lv.10／★2：Lv.20／★3：Lv.30／★4・バースデー：Lv.50）。特訓とは別の仕組みで、特訓はレベルに関係なくいつでもできるよ。</p>
+          <p class="note">ゲットしたリンで5人パーティが組めるよ。枠を押して、持っているカードからメンバーを選んでね。パーティに入れたリンは、クイズに正解すると経験値がたまってレベルが上がるよ。最大レベルはレアリティごとに違うよ（★1：Lv.20／★2：Lv.30／★3：Lv.50／★4・バースデー：Lv.60）。特訓とは別の仕組みで、特訓はレベルに関係なくいつでもできるよ。</p>
           <div class="partyGrid" id="partyGrid"></div>
           <div id="partyPicker"></div>
         </div>
@@ -1779,7 +1779,7 @@
     var PARTY_MAX = 5;
     var CARD_EXP_PER_LEVEL = 30;
     var lastPartyUps = [];
-    function cardMaxLevel(it){ if(!it) return 10; if(it.birthday || it.stars === 4) return 50; if(it.stars === 3) return 30; if(it.stars === 2) return 20; return 10; }
+    function cardMaxLevel(it){ if(!it) return 20; if(it.birthday || it.stars === 4) return 60; if(it.stars === 3) return 50; if(it.stars === 2) return 30; return 20; }
     function cardExpOf(it){ return (state.cardExp && state.cardExp[it.name]) || 0; }
     function cardLevelOf(it){ var lv = Math.floor(cardExpOf(it) / CARD_EXP_PER_LEVEL) + 1; var mx = cardMaxLevel(it); return lv > mx ? mx : lv; }
     function itemByName(name){ var found = null; activeGachaItems.forEach(function(it){ if(it.name === name) found = it; }); return found; }
