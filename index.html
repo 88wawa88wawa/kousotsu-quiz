@@ -1477,7 +1477,7 @@
        出典：Game8 鏡音リン カード一覧（2026-12-02確認）／排出率 AppMedia。
        表示項目は「カード名・レアリティ・サブユニット・属性」と、説明として
        ユーザーが調査リストで入力した文言をそのまま使う（例：ノマドイベ）。サーバー側 gacha_items と同名一致した場合も、説明はこのローカル文言を優先する。
-       カード一覧は調査リスト（全56枚：★4 30・バースデー5・★3 8・★2 12・★1 1）に合わせている。
+       カード一覧は調査リスト（全57枚：★4 30・バースデー5・★3 8・★2 13・★1 1）に合わせている。★2「Let's enjoy the movie!」は2026-12-03にAppMediaで確認して追加。
        アイコンは公式カード絵を使わず、サブユニットのユニットカラーの記号アイコンにする。
        ★1「はじける元気！」はガチャ対象外で、最初から所持しているカード。 */
     var SUBUNITS = {
@@ -1561,6 +1561,7 @@
       {"id": "rin-2-53", "name": "レッツ・エンジョイ文化祭♪", "stars": 2, "rare": "★2", "attr": "キュート", "subunitKey": "vbs", "desc": "宮女文化祭混合イベ"},
       {"id": "rin-2-54", "name": "Origin Style", "stars": 2, "rare": "★2", "attr": "クール", "subunitKey": "none", "desc": "恒常"},
       {"id": "rin-2-55", "name": "Brand New Stage", "stars": 2, "rare": "★2", "attr": "ミステリアス", "subunitKey": "mmj", "desc": "BNW"},
+      {"id": "rin-2-57", "name": "Let's enjoy the movie!", "stars": 2, "rare": "★2", "attr": "ピュア", "subunitKey": "none", "desc": "チケット交換"},
       {"id": "rin-1-56", "name": "はじける元気！", "stars": 1, "rare": "★1", "attr": "ミステリアス", "subunitKey": "none", "desc": "恒常", "initial": true}
     ];
     /* ---------- カードイラスト ----------
@@ -1571,104 +1572,105 @@
        画像が読み込めなかったときも、自動でアイコンに戻る。
        図鑑では、まだ持っていないカードはネタバレ防止のためアイコン表示のまま。 */
     var CARD_IMAGES = {
-      "rin-4-01": "",    // きらめく笑顔の先には
-      "rin-4-02": "",    // 重なる想いと歌声
+      "rin-4-01": "img/cards/rin-4-01.webp",    // きらめく笑顔の先には
+      "rin-4-02": "img/cards/rin-4-02.webp",    // 重なる想いと歌声
       "rin-4-03": "",    // やることがいっぱい！？
-      "rin-4-04": "",    // まねっこダンシング♪
-      "rin-4-05": "",    // リンがついてるよ！
-      "rin-4-06": "",    // 頑張るあなたへエールを
-      "rin-4-07": "",    // 小さな守護者
-      "rin-4-08": "",    // お楽しみ委員の本領発揮♪
-      "rin-4-09": "",    // 友情キューピッド
-      "rin-4-10": "",    // 届けたい歌声
-      "rin-4-11": "",    // 最前列で応援！
-      "rin-4-12": "",    // 傲慢な王女
-      "rin-4-13": "",    // メリーゴーランドでいえーい！
-      "rin-4-14": "",    // よしよしノーサンキュー！
-      "rin-4-15": "",    // おめかしは難しい
-      "rin-4-16": "",    // 夢も膨らむ山盛りブドウ
-      "rin-4-17": "",    // わたしの知らない『わたし』達
-      "rin-4-18": "",    // 初めての轟音
-      "rin-4-19": "",    // スクリーンに照らされて
-      "rin-4-20": "",    // 思い出を聞かせて
-      "rin-4-21": "",    // もうひとりのわたし
-      "rin-4-22": "",    // いがみ合いヒートアップ
-      "rin-4-23": "",    // おてんばなメロディー
-      "rin-4-24": "",    // もっと頼ってほしいんだ♪
-      "rin-4-25": "",    // 仲直りのかけ橋
-      "rin-4-26": "",    // アルバムのあの子
-      "rin-4-27": "",    // キミの笑顔のために
-      "rin-4-28": "",    // 上映中はお静かに！
-      "rin-4-29": "",    // リンちゃん達にお任せあれ！
-      "rin-4-30": "",    // 獅子舞ロボと鬼ごっこ
-      "rin-4-bd31": "",  // Happy Anniversary！！
-      "rin-4-bd32": "",  // Happy Anniversary！！2022
+      "rin-4-04": "img/cards/rin-4-04.webp",    // まねっこダンシング♪
+      "rin-4-05": "img/cards/rin-4-05.webp",    // リンがついてるよ！
+      "rin-4-06": "img/cards/rin-4-06.webp",    // 頑張るあなたへエールを
+      "rin-4-07": "img/cards/rin-4-07.webp",    // 小さな守護者
+      "rin-4-08": "img/cards/rin-4-08.webp",    // お楽しみ委員の本領発揮♪
+      "rin-4-09": "img/cards/rin-4-09.webp",    // 友情キューピッド
+      "rin-4-10": "img/cards/rin-4-10.webp",    // 届けたい歌声
+      "rin-4-11": "img/cards/rin-4-11.webp",    // 最前列で応援！
+      "rin-4-12": "img/cards/rin-4-12.webp",    // 傲慢な王女
+      "rin-4-13": "img/cards/rin-4-13.webp",    // メリーゴーランドでいえーい！
+      "rin-4-14": "img/cards/rin-4-14.webp",    // よしよしノーサンキュー！
+      "rin-4-15": "img/cards/rin-4-15.webp",    // おめかしは難しい
+      "rin-4-16": "img/cards/rin-4-16.webp",    // 夢も膨らむ山盛りブドウ
+      "rin-4-17": "img/cards/rin-4-17.webp",    // わたしの知らない『わたし』達
+      "rin-4-18": "img/cards/rin-4-18.webp",    // 初めての轟音
+      "rin-4-19": "img/cards/rin-4-19.webp",    // スクリーンに照らされて
+      "rin-4-20": "img/cards/rin-4-20.webp",    // 思い出を聞かせて
+      "rin-4-21": "img/cards/rin-4-21.webp",    // もうひとりのわたし
+      "rin-4-22": "img/cards/rin-4-22.webp",    // いがみ合いヒートアップ
+      "rin-4-23": "img/cards/rin-4-23.webp",    // おてんばなメロディー
+      "rin-4-24": "img/cards/rin-4-24.webp",    // もっと頼ってほしいんだ♪
+      "rin-4-25": "img/cards/rin-4-25.webp",    // 仲直りのかけ橋
+      "rin-4-26": "img/cards/rin-4-26.webp",    // アルバムのあの子
+      "rin-4-27": "img/cards/rin-4-27.webp",    // キミの笑顔のために
+      "rin-4-28": "img/cards/rin-4-28.webp",    // 上映中はお静かに！
+      "rin-4-29": "img/cards/rin-4-29.webp",    // リンちゃん達にお任せあれ！
+      "rin-4-30": "img/cards/rin-4-30.webp",    // 獅子舞ロボと鬼ごっこ
+      "rin-4-bd31": "img/cards/rin-4-bd31.webp",  // Happy Anniversary！！
+      "rin-4-bd32": "img/cards/rin-4-bd32.webp",  // Happy Anniversary！！2022
       "rin-4-bd33": "",  // Happy Anniversary！！2023
-      "rin-4-bd34": "",  // Happy Anniversary！！2024
-      "rin-4-bd35": "",  // Happy Anniversary！！2025
-      "rin-3-36": "",    // 届かない声
-      "rin-3-37": "",    // 届けたい気持ちをのせて！
-      "rin-3-38": "",    // アイドル・オン・ケーキ♪
-      "rin-3-39": "",    // 出会いの意味を探して
-      "rin-3-40": "",    // 口にできない言葉
-      "rin-3-41": "",    // 輝くステージ
-      "rin-3-42": "",    // スマイルナイトタイム！
-      "rin-3-43": "",    // 作戦成功・ハイタッチ！
-      "rin-2-44": "",    // ステージのセカイ
-      "rin-2-45": "",    // 謎の道、発見！？
-      "rin-2-46": "",    // インテリシティガール
-      "rin-2-47": "",    // セカイを描いて、彩って
-      "rin-2-48": "",    // feat.リトルツインスターズ
-      "rin-2-49": "",    // ポップ・アウト・セカイ
-      "rin-2-50": "",    // 風船で飾り付け♪
-      "rin-2-51": "",    // 緊張をほぐすおまじない
-      "rin-2-52": "",    // bloomy idol♪
-      "rin-2-53": "",    // レッツ・エンジョイ文化祭♪
-      "rin-2-54": "",    // Origin Style
-      "rin-2-55": "",    // Brand New Stage
-      "rin-1-56": "",    // はじける元気！
+      "rin-4-bd34": "img/cards/rin-4-bd34.webp",  // Happy Anniversary！！2024
+      "rin-4-bd35": "img/cards/rin-4-bd35.webp",  // Happy Anniversary！！2025
+      "rin-3-36": "img/cards/rin-3-36.webp",    // 届かない声
+      "rin-3-37": "img/cards/rin-3-37.webp",    // 届けたい気持ちをのせて！
+      "rin-3-38": "img/cards/rin-3-38.webp",    // アイドル・オン・ケーキ♪
+      "rin-3-39": "img/cards/rin-3-39.webp",    // 出会いの意味を探して
+      "rin-3-40": "img/cards/rin-3-40.webp",    // 口にできない言葉
+      "rin-3-41": "img/cards/rin-3-41.webp",    // 輝くステージ
+      "rin-3-42": "img/cards/rin-3-42.webp",    // スマイルナイトタイム！
+      "rin-3-43": "img/cards/rin-3-43.webp",    // 作戦成功・ハイタッチ！
+      "rin-2-44": "img/cards/rin-2-44.webp",    // ステージのセカイ
+      "rin-2-45": "img/cards/rin-2-45.webp",    // 謎の道、発見！？
+      "rin-2-46": "img/cards/rin-2-46.webp",    // インテリシティガール
+      "rin-2-47": "img/cards/rin-2-47.webp",    // セカイを描いて、彩って
+      "rin-2-48": "img/cards/rin-2-48.webp",    // feat.リトルツインスターズ
+      "rin-2-49": "img/cards/rin-2-49.webp",    // ポップ・アウト・セカイ
+      "rin-2-50": "img/cards/rin-2-50.webp",    // 風船で飾り付け♪
+      "rin-2-51": "img/cards/rin-2-51.webp",    // 緊張をほぐすおまじない
+      "rin-2-52": "img/cards/rin-2-52.webp",    // bloomy idol♪
+      "rin-2-53": "img/cards/rin-2-53.webp",    // レッツ・エンジョイ文化祭♪
+      "rin-2-54": "img/cards/rin-2-54.webp",    // Origin Style
+      "rin-2-55": "img/cards/rin-2-55.webp",    // Brand New Stage
+      "rin-2-57": "img/cards/rin-2-57.webp",    // Let's enjoy the movie!
+      "rin-1-56": "img/cards/rin-1-56.webp",    // はじける元気！
     };
     /* ---------- 特訓後のカードイラスト ----------
        ★3・★4（バースデーを除く）だけ。書き方は上の CARD_IMAGES と同じ。
        特訓後の画像が "" のままなら、特訓後も特訓前の画像が表示される。 */
     var CARD_IMAGES_TRAINED = {
-      "rin-4-01": "",    // きらめく笑顔の先には
+      "rin-4-01": "img/cards/rin-4-01_after.webp",    // きらめく笑顔の先には
       "rin-4-02": "",    // 重なる想いと歌声
       "rin-4-03": "",    // やることがいっぱい！？
-      "rin-4-04": "",    // まねっこダンシング♪
+      "rin-4-04": "img/cards/rin-4-04_after.webp",    // まねっこダンシング♪
       "rin-4-05": "",    // リンがついてるよ！
-      "rin-4-06": "",    // 頑張るあなたへエールを
-      "rin-4-07": "",    // 小さな守護者
-      "rin-4-08": "",    // お楽しみ委員の本領発揮♪
+      "rin-4-06": "img/cards/rin-4-06_after.webp",    // 頑張るあなたへエールを
+      "rin-4-07": "img/cards/rin-4-07_after.webp",    // 小さな守護者
+      "rin-4-08": "img/cards/rin-4-08_after.webp",    // お楽しみ委員の本領発揮♪
       "rin-4-09": "",    // 友情キューピッド
-      "rin-4-10": "",    // 届けたい歌声
-      "rin-4-11": "",    // 最前列で応援！
-      "rin-4-12": "",    // 傲慢な王女
-      "rin-4-13": "",    // メリーゴーランドでいえーい！
-      "rin-4-14": "",    // よしよしノーサンキュー！
-      "rin-4-15": "",    // おめかしは難しい
-      "rin-4-16": "",    // 夢も膨らむ山盛りブドウ
-      "rin-4-17": "",    // わたしの知らない『わたし』達
-      "rin-4-18": "",    // 初めての轟音
-      "rin-4-19": "",    // スクリーンに照らされて
-      "rin-4-20": "",    // 思い出を聞かせて
-      "rin-4-21": "",    // もうひとりのわたし
-      "rin-4-22": "",    // いがみ合いヒートアップ
-      "rin-4-23": "",    // おてんばなメロディー
-      "rin-4-24": "",    // もっと頼ってほしいんだ♪
-      "rin-4-25": "",    // 仲直りのかけ橋
-      "rin-4-26": "",    // アルバムのあの子
-      "rin-4-27": "",    // キミの笑顔のために
+      "rin-4-10": "img/cards/rin-4-10_after.webp",    // 届けたい歌声
+      "rin-4-11": "img/cards/rin-4-11_after.webp",    // 最前列で応援！
+      "rin-4-12": "img/cards/rin-4-12_after.webp",    // 傲慢な王女
+      "rin-4-13": "img/cards/rin-4-13_after.webp",    // メリーゴーランドでいえーい！
+      "rin-4-14": "img/cards/rin-4-14_after.webp",    // よしよしノーサンキュー！
+      "rin-4-15": "img/cards/rin-4-15_after.webp",    // おめかしは難しい
+      "rin-4-16": "img/cards/rin-4-16_after.webp",    // 夢も膨らむ山盛りブドウ
+      "rin-4-17": "img/cards/rin-4-17_after.webp",    // わたしの知らない『わたし』達
+      "rin-4-18": "img/cards/rin-4-18_after.webp",    // 初めての轟音
+      "rin-4-19": "img/cards/rin-4-19_after.webp",    // スクリーンに照らされて
+      "rin-4-20": "img/cards/rin-4-20_after.webp",    // 思い出を聞かせて
+      "rin-4-21": "img/cards/rin-4-21_after.webp",    // もうひとりのわたし
+      "rin-4-22": "img/cards/rin-4-22_after.webp",    // いがみ合いヒートアップ
+      "rin-4-23": "img/cards/rin-4-23_after.webp",    // おてんばなメロディー
+      "rin-4-24": "img/cards/rin-4-24_after.webp",    // もっと頼ってほしいんだ♪
+      "rin-4-25": "img/cards/rin-4-25_after.webp",    // 仲直りのかけ橋
+      "rin-4-26": "img/cards/rin-4-26_after.webp",    // アルバムのあの子
+      "rin-4-27": "img/cards/rin-4-27_after.webp",    // キミの笑顔のために
       "rin-4-28": "",    // 上映中はお静かに！
-      "rin-4-29": "",    // リンちゃん達にお任せあれ！
-      "rin-4-30": "",    // 獅子舞ロボと鬼ごっこ
-      "rin-3-36": "",    // 届かない声
-      "rin-3-37": "",    // 届けたい気持ちをのせて！
-      "rin-3-38": "",    // アイドル・オン・ケーキ♪
+      "rin-4-29": "img/cards/rin-4-29_after.webp",    // リンちゃん達にお任せあれ！
+      "rin-4-30": "img/cards/rin-4-30_after.webp",    // 獅子舞ロボと鬼ごっこ
+      "rin-3-36": "img/cards/rin-3-36_after.webp",    // 届かない声
+      "rin-3-37": "img/cards/rin-3-37_after.webp",    // 届けたい気持ちをのせて！
+      "rin-3-38": "img/cards/rin-3-38_after.webp",    // アイドル・オン・ケーキ♪
       "rin-3-39": "",    // 出会いの意味を探して
-      "rin-3-40": "",    // 口にできない言葉
-      "rin-3-41": "",    // 輝くステージ
-      "rin-3-42": "",    // スマイルナイトタイム！
+      "rin-3-40": "img/cards/rin-3-40_after.webp",    // 口にできない言葉
+      "rin-3-41": "img/cards/rin-3-41_after.webp",    // 輝くステージ
+      "rin-3-42": "img/cards/rin-3-42_after.webp",    // スマイルナイトタイム！
       "rin-3-43": "",    // 作戦成功・ハイタッチ！
     };
     /* mode が "after" なら特訓後の画像（なければ特訓前の画像）を返す */
