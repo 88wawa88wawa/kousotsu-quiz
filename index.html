@@ -129,10 +129,10 @@
       .partyPickGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start}
       .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0;width:100%}
       .partyPickCell .partyIconBox{cursor:pointer;width:100%}
-      .partyGrid .partyIconBox{aspect-ratio:3/4}
+      .partyGrid .partyIconBox{aspect-ratio:4/5}
       .cardFrame{position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:2;padding:2.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
       .cardFrame.gold{background:linear-gradient(160deg,#F7DC6F,#D9A62E 38%,#FFF3B0 55%,#C8912A)}
-      .cardFrame.rainbow{background:linear-gradient(135deg,#FF8FA3,#FFB35C,#FFE066,#8FE388,#6EC6FF,#B28DFF)}
+      .cardFrame.rainbow{background:linear-gradient(120deg,#5EEAD4,#2DD4BF,#38BDF8,#60A5FA,#A78BFA,#F0ABFC,#5EEAD4)}
       .cardFrame.warm{background:linear-gradient(135deg,#FFE3B3,#FFB37C,#FF9E7A,#FFD9A0)}
       .partyIconBox .cardFrame,.partyPrevIcon .cardFrame{border-radius:12px}
       #cardZoomImg .cardFrame{border-radius:14px}
@@ -531,6 +531,8 @@
                 <option value="name">名前順</option>
                 <option value="owned-first">所持が先</option>
                 <option value="unowned-first">未所持が先</option>
+                <option value="acquired">入手順</option>
+                <option value="debut">登場順</option>
               </select>
             </label>
           </div>
@@ -553,6 +555,21 @@
           </div>
           <div class="partyGrid" id="partyGrid"></div>
           <div style="border-top:1px solid var(--line);margin:12px 0 2px"></div>
+          <div class="filterRow">
+            <label>並べ替え
+              <select id="partySort" aria-label="編成の並べ替え">
+                <option value="rare-desc">レアリティが高い順</option>
+                <option value="rare-asc">レアリティが低い順</option>
+                <option value="attr">属性順</option>
+                <option value="unit">サブユニット順</option>
+                <option value="name">名前順</option>
+                <option value="owned-first">所持が先</option>
+                <option value="unowned-first">未所持が先</option>
+                <option value="acquired">入手順</option>
+                <option value="debut">登場順</option>
+              </select>
+            </label>
+          </div>
           <div id="partyPicker"></div>
           <div class="btnrow" style="margin-top:12px">
             <button class="btn sub" id="partyBackBtn" type="button">もどる</button>
@@ -1570,6 +1587,7 @@
       if(!state.bookmarks || typeof state.bookmarks !== "object") state.bookmarks = {};
       if(!state.trained || typeof state.trained !== "object") state.trained = {};
       if(!state.artView || typeof state.artView !== "object") state.artView = {};
+      if(!state.acquiredAt || typeof state.acquiredAt !== "object") state.acquiredAt = {};
       if(!Array.isArray(state.party)) state.party = [];
       if(!state.cardExp || typeof state.cardExp !== "object") state.cardExp = {};
     }
@@ -1607,14 +1625,18 @@
     var rareStarSeq = 0;
     function rareStarSVG(mode, size){
       rareStarSeq++;
-      var gid = "rsg" + rareStarSeq;
+      var gid = "rsg" + rareStarSeq, sid = "rss" + rareStarSeq, cid = "rsc" + rareStarSeq;
       var stops = mode === "after"
-        ? '<stop offset="0" stop-color="#FF8FA3"/><stop offset=".25" stop-color="#FFB35C"/><stop offset=".45" stop-color="#FFE066"/><stop offset=".65" stop-color="#8FE388"/><stop offset=".85" stop-color="#6EC6FF"/><stop offset="1" stop-color="#B28DFF"/>'
-        : '<stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#D9940D"/>';
+        ? '<stop offset="0" stop-color="#5EEAD4"/><stop offset=".3" stop-color="#2DD4BF"/><stop offset=".55" stop-color="#38BDF8"/><stop offset=".78" stop-color="#818CF8"/><stop offset="1" stop-color="#E879C6"/>'
+        : '<stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#DE8A06"/>';
+      var star = "M24 4l6 13.2L44.5 19 34 29l2.9 14.3L24 36 11.1 43.3 14 29 3.5 19 18 17.2z";
       return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">'
-        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0.7" y2="1">' + stops + "</linearGradient></defs>"
-        + '<path d="M24 4l6 13.2L44.5 19 34 29l2.9 14.3L24 36 11.1 43.3 14 29 3.5 19 18 17.2z" fill="url(#' + gid + ')" stroke="rgba(120,72,0,.35)" stroke-width="2" stroke-linejoin="round"/>'
-        + '<ellipse cx="19" cy="16" rx="4.6" ry="2.6" fill="rgba(255,255,255,.5)" transform="rotate(-28 19 16)"/>'
+        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0.35" y2="1">' + stops + "</linearGradient>"
+        + '<linearGradient id="' + sid + '" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.22)"/></linearGradient>'
+        + '<clipPath id="' + cid + '"><path d="' + star + '"/></clipPath></defs>'
+        + '<path d="' + star + '" fill="url(#' + gid + ')" stroke="rgba(90,60,0,.4)" stroke-width="2.4" stroke-linejoin="round"/>'
+        + '<g clip-path="url(#' + cid + ')"><rect x="0" y="0" width="48" height="48" fill="url(#' + sid + ')"/>'
+        + '<path d="M24 24L24 6.5M24 24L42 19.5M24 24L33 41M24 24L15 41M24 24L6 19.5" stroke="rgba(255,255,255,.28)" stroke-width="1.4"/></g>'
         + "</svg>";
     }
     function ribbonSVG(size){
@@ -1626,7 +1648,7 @@
         + '<ellipse cx="13" cy="17" rx="4" ry="2.2" fill="rgba(255,255,255,.55)" transform="rotate(-24 13 17)"/>'
         + "</svg>";
     }
-    function decorateCardBox(box, it, mode, big){
+    function decorateCardBox(box, it, mode, big, tiny){
       if(!box || !it) return;
       var target = box;
       var img = box.querySelector("img.cardArt");
@@ -1646,11 +1668,11 @@
       var wrap = document.createElement("span");
       wrap.className = "rareStars";
       if(it.birthday){
-        wrap.innerHTML = ribbonSVG(big ? 24 : 16);
+        wrap.innerHTML = ribbonSVG(tiny ? 13 : (big ? 24 : 16));
       } else {
         var n = parseInt(String(it.rare).replace("★", ""), 10) || 0;
         var html = "";
-        for(var i = 0; i < n; i++) html += rareStarSVG(mode, big ? 20 : 14);
+        for(var i = 0; i < n; i++) html += rareStarSVG(mode, tiny ? 10 : (big ? 20 : 14));
         wrap.innerHTML = html;
       }
       target.appendChild(wrap);
@@ -1661,7 +1683,7 @@
       "クール": '<polygon points="24,7 39,33 9,33"/><polygon points="24,41 9,15 39,15"/>',
       "ピュア": '<path d="M24 42V25" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 25C24 16 17 11 7 11c0 10 7 15 17 14z"/><path d="M24 20c0-9 7-14 17-14 0 10-7 15-17 14z"/>',
       "ハッピー": '<path d="M24 39S9 28.5 9 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 15 5.5C39 28.5 24 39 24 39z"/>',
-      "ミステリアス": '<path fill-rule="evenodd" d="M24 3a21 21 0 1 0 0 42 21 21 0 0 0 0-42zm9.8 2.4a17.5 17.5 0 1 0 7 30A21.5 21.5 0 0 1 33.8 5.4z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>'
+      "ミステリアス": '<path d="M31.5 2.8a21.8 21.8 0 1 0 13.7 39.4A25.8 25.8 0 0 1 31.5 2.8z"/>'
     };
     function addAttrBadge(box, it){
       if(!box || !it || !it.attr || it.attr === "未確認") return;
@@ -1697,7 +1719,7 @@
     function unitMarkSVG(key, color){
       switch(key){
         case "leo": return '<path d="M24 4l5.6 12.4L43 18l-10 9.2 2.8 13.3L24 33.8 12.2 40.5 15 27.2 5 18l13.4-1.6z"/>';
-        case "mmj": return '<circle cx="17" cy="17" r="8.5"/><circle cx="31" cy="17" r="8.5"/><circle cx="17" cy="31" r="8.5"/><circle cx="31" cy="31" r="8.5"/><path d="M25 27q3 9-3 15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
+        case "mmj": return '<circle cx="24" cy="15.5" r="8.2"/><circle cx="15" cy="29" r="8.2"/><circle cx="33" cy="29" r="8.2"/><path d="M24 26q1 9-4 15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
         case "vbs": return '<rect x="13" y="13" width="22" height="22" transform="rotate(45 24 24)"/><polygon points="26.5,13 17,27 22.5,27 20.5,35 30,21.5 24.5,21.5" fill="' + color + '"/>';
         case "wx": return '<circle cx="7" cy="13" r="3.2"/><circle cx="24" cy="7" r="3.2"/><circle cx="41" cy="13" r="3.2"/><polygon points="7,35 7,17 16,25 24,11 32,25 41,17 41,35"/><rect x="7" y="37" width="34" height="4" rx="1.6"/>';
         case "nigo": return '<rect x="5" y="8" width="38" height="27" rx="4"/><rect x="10" y="13" width="28" height="17" rx="2" fill="' + color + '"/><rect x="20.5" y="37" width="7" height="4"/><rect x="13" y="42.5" width="22" height="3.4" rx="1.7"/>';
@@ -1998,6 +2020,7 @@
       return ups;
     }
     var partyPickSlot = -1;
+    var partySortMode = "rare-desc";
     function renderParty(){
       var grid = $("partyGrid"); if(!grid) return;
       guardExtras();
@@ -2011,7 +2034,7 @@
           var it = name ? itemByName(name) : null;
           var box = document.createElement("div");
           box.className = "partyIconBox" + (partyPickSlot === idx ? " sel" : "") + (it ? "" : " empty");
-          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); decorateCardBox(box, it, artModeOf(it)); }
+          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); decorateCardBox(box, it, artModeOf(it), false, true); }
           else box.innerHTML = "<span style=\"font-weight:900;font-size:1.7rem;color:#9aa5a1;line-height:1\">+</span>";
           box.title = it ? it.name : "メンバーを選ぶ";
           box.addEventListener("click", function(){ partyPickSlot = (partyPickSlot === idx) ? -1 : idx; renderParty(); });
@@ -2052,9 +2075,10 @@
       pk.innerHTML = "";
       if(partyPickSlot >= 0){
         var wrap = document.createElement("div"); wrap.className = "partyPickGrid";
-        activeGachaItems.forEach(function(it){
-          if(!((state.collection[it.name] || 0) > 0)) return;
-          if(state.party.indexOf(it.name) >= 0) return;
+        var cands = activeGachaItems.filter(function(it){
+          return ((state.collection[it.name] || 0) > 0) && state.party.indexOf(it.name) < 0;
+        });
+        sortCards(cands, partySortMode).forEach(function(it){
           var cell = document.createElement("button"); cell.type = "button"; cell.className = "partyPickCell";
           var ib = document.createElement("div"); ib.className = "partyIconBox";
           setCardIcon(ib, it, true, false, artModeOf(it));
@@ -2087,7 +2111,7 @@
         var box = document.createElement("div");
         var it = state.party[i] ? itemByName(state.party[i]) : null;
         box.className = "partyPrevIcon" + (it ? "" : " empty");
-        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true, false, artModeOf(it)); decorateCardBox(box, it, artModeOf(it)); }
+        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true, false, artModeOf(it)); decorateCardBox(box, it, artModeOf(it), false, true); }
         else box.title = "メンバー未設定";
         wrap.appendChild(box);
       }
@@ -2101,7 +2125,7 @@
         total:0, correct:0, correctSinceTicket:0, tickets:0, setsCompleted:0,
         xp:0, streakAll:0, bestStreakAll:0, completeShown:false,
         subjects:{}, collection:{}, seen:{},
-        cleared:{}, seenQ:{}, bookmarks:{}, trained:{}, artView:{}, party:[], cardExp:{}
+        cleared:{}, seenQ:{}, bookmarks:{}, trained:{}, artView:{}, party:[], cardExp:{}, acquiredAt:{}
       };
     }
     /* ---------- ランク（経験値） ----------
@@ -2650,6 +2674,33 @@
       }
       return false;
     }
+    function markAcquired(name){
+      if(!state.acquiredAt || typeof state.acquiredAt !== "object") state.acquiredAt = {};
+      if(!state.acquiredAt[name]) state.acquiredAt[name] = Date.now();
+    }
+    function acqTime(it){
+      var t = state.acquiredAt && state.acquiredAt[it.name];
+      if(t) return t;
+      return it.initial ? 0 : 9007199254740991;
+    }
+    var DEBUT_ORDER = {}; /* 登場順（カード名→順番）。司くんの入力をもらってから埋める */
+    function debutIdx(it){
+      var v = DEBUT_ORDER[it.name];
+      return (v == null) ? 9007199254740991 : v;
+    }
+    function sortCards(list, mode){
+      return list.slice().sort(function(a,b){
+        if(mode === "rare-asc") return (a.stars - b.stars) || a.name.localeCompare(b.name, "ja");
+        if(mode === "attr") return (ATTR_ORDER.indexOf(a.attr || "未確認") - ATTR_ORDER.indexOf(b.attr || "未確認")) || (b.stars - a.stars);
+        if(mode === "unit") return (UNIT_ORDER.indexOf(a.subunitKey) - UNIT_ORDER.indexOf(b.subunitKey)) || (b.stars - a.stars);
+        if(mode === "name") return a.name.localeCompare(b.name, "ja");
+        if(mode === "owned-first" || mode === "owned") return (((state.collection[b.name]||0) > 0) - ((state.collection[a.name]||0) > 0)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
+        if(mode === "unowned-first") return (((state.collection[a.name]||0) > 0) - ((state.collection[b.name]||0) > 0)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
+        if(mode === "acquired") return (acqTime(a) - acqTime(b)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
+        if(mode === "debut") return (debutIdx(a) - debutIdx(b)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
+        return (b.stars - a.stars) || a.name.localeCompare(b.name, "ja"); // rare-desc
+      });
+    }
     var colFilter = { rare:"all", attr:"all", unit:"all", owned:"all", sort:"rare-desc" };
     function renderGacha(){
       normalizeCollectionCounts();
@@ -2676,15 +2727,7 @@
         if(colFilter.owned === "unowned" && ((state.collection[it.name] || 0) > 0)) return false;
         return true;
       });
-      list = list.slice().sort(function(a,b){
-        if(colFilter.sort === "rare-asc") return (a.stars - b.stars) || a.name.localeCompare(b.name, "ja");
-        if(colFilter.sort === "attr") return (ATTR_ORDER.indexOf(a.attr || "未確認") - ATTR_ORDER.indexOf(b.attr || "未確認")) || (b.stars - a.stars);
-        if(colFilter.sort === "unit") return (UNIT_ORDER.indexOf(a.subunitKey) - UNIT_ORDER.indexOf(b.subunitKey)) || (b.stars - a.stars);
-        if(colFilter.sort === "name") return a.name.localeCompare(b.name, "ja");
-        if(colFilter.sort === "owned-first" || colFilter.sort === "owned") return (((state.collection[b.name]||0) > 0) - ((state.collection[a.name]||0) > 0)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
-        if(colFilter.sort === "unowned-first") return (((state.collection[a.name]||0) > 0) - ((state.collection[b.name]||0) > 0)) || (b.stars - a.stars) || a.name.localeCompare(b.name, "ja");
-        return (b.stars - a.stars) || a.name.localeCompare(b.name, "ja"); // rare-desc
-      });
+      list = sortCards(list, colFilter.sort);
       var cc = $("collectionCount"); if(cc) cc.textContent = "表示中： " + list.length + " / " + activeGachaItems.length + " 種類";
       var em = $("collectionEmpty"); if(em) em.hidden = list.length > 0;
       var grid = $("collectionGrid"); grid.innerHTML = "";
@@ -2695,7 +2738,7 @@
         d.className = "colItem" + (n>0 ? "" : " locked");
         d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="desc"></div><div><span class="unitChip"></span></div><div class="attrBox"></div><div class="ct"></div><div class="trainBox"></div>';
         setCardIcon(d.querySelector(".ic"), it, true, n <= 0, artModeOf(it));
-        decorateCardBox(d.querySelector(".ic"), it, artModeOf(it));
+        if(n > 0) decorateCardBox(d.querySelector(".ic"), it, artModeOf(it));
         if(n > 0){
           var icEl = d.querySelector(".ic");
           addAttrBadge(icEl, it);
@@ -2766,6 +2809,8 @@
         renderGacha();
       });
     });
+    var psEl = $("partySort");
+    if(psEl) psEl.addEventListener("change", function(){ partySortMode = psEl.value; renderParty(); });
     var gab = $("grantAllBtn");
     if(gab) gab.addEventListener("click", function(){
       if(!(sbProfile && sbProfile.is_admin)) return;
@@ -2774,6 +2819,7 @@
       activeGachaItems.forEach(function(it){
         if(!((state.collection[it.name] || 0) > 0)){
           state.collection[it.name] = 1;
+          markAcquired(it.name);
           if(sbSession) jobs.push(saveUserGacha(it).catch(function(){ return null; }));
         }
       });
@@ -2816,7 +2862,7 @@
         return;
       }
       ccb.dataset.armed = ""; ccb.textContent = "所持カードクリア";
-      state.collection = {}; state.trained = {}; state.party = []; state.cardExp = {}; state.artView = {};
+      state.collection = {}; state.trained = {}; state.party = []; state.cardExp = {}; state.artView = {}; state.acquiredAt = {};
       partyPickSlot = -1;
       try{ window.localStorage.removeItem(completeShownKey()); }catch(e){}
       state.completeShown = false;
@@ -2868,6 +2914,7 @@
       }
       state.tickets--;
       state.collection[item.name] = 1;
+      markAcquired(item.name);
       $("gachaMsg").textContent = "";
       $("gachaResult10").classList.remove("show");
       $("gachaRare").textContent = rareLabel(item);
@@ -2898,7 +2945,7 @@
       var results = drawGacha10();
       if(!results) return;
       state.tickets -= 10;
-      results.forEach(function(it){ state.collection[it.name] = 1; });
+      results.forEach(function(it){ state.collection[it.name] = 1; markAcquired(it.name); });
       $("gachaMsg").textContent = "";
       $("gachaResult").classList.remove("show");
       var grid = $("gacha10Grid"); grid.innerHTML = "";
@@ -3482,6 +3529,9 @@
       if(bs.artView && typeof bs.artView === "object"){
         Object.keys(bs.artView).forEach(function(k){ if(!state.artView[k]) state.artView[k] = bs.artView[k]; });
       }
+      if(bs.acquiredAt && typeof bs.acquiredAt === "object"){
+        Object.keys(bs.acquiredAt).forEach(function(k){ var t = bs.acquiredAt[k] || 0; if(t && (!state.acquiredAt[k] || t < state.acquiredAt[k])) state.acquiredAt[k] = t; });
+      }
       if(Array.isArray(bs.party) && bs.party.length && (!state.party || !state.party.length)){
         state.party = bs.party.slice(0, PARTY_MAX);
       }
@@ -3526,6 +3576,10 @@
             var item = null;
             activeGachaItems.forEach(function(it){ if(it.id === r.item_id) item = it; });
             if(item){ state.collection[item.name] = (r.count || 0) > 0 ? 1 : 0; }
+            if(item && (r.count || 0) > 0 && r.created_at){
+              var cts = Date.parse(r.created_at);
+              if(cts && (!state.acquiredAt[item.name] || cts < state.acquiredAt[item.name])) state.acquiredAt[item.name] = cts;
+            }
             if(item && (r.count || 0) >= 2 && trainCost(item) > 0){ guardExtras(); state.trained[item.name] = true; }
           });
           normalizeCollectionCounts();
