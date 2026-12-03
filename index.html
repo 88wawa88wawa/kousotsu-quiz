@@ -1634,11 +1634,12 @@
       rareStarSeq++;
       var gid = "rsg" + rareStarSeq, sid = "rss" + rareStarSeq, cid = "rsc" + rareStarSeq;
       var stops = mode === "after"
-        ? '<stop offset="0" stop-color="#5EEAD4"/><stop offset=".3" stop-color="#2DD4BF"/><stop offset=".55" stop-color="#38BDF8"/><stop offset=".78" stop-color="#818CF8"/><stop offset="1" stop-color="#E879C6"/>'
+        ? '<stop offset="0" stop-color="#5EEAD4"/><stop offset=".25" stop-color="#2DD4BF"/><stop offset=".48" stop-color="#38BDF8"/><stop offset=".72" stop-color="#818CF8"/><stop offset="1" stop-color="#E879C6"/>'
         : '<stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#DE8A06"/>';
       var star = "M24 4l6 13.2L44.5 19 34 29l2.9 14.3L24 36 11.1 43.3 14 29 3.5 19 18 17.2z";
+      var gx1 = mode === "after" ? "-.25" : "0", gy1 = mode === "after" ? "-.25" : "0", gx2 = mode === "after" ? ".85" : "0.35", gy2 = mode === "after" ? "1.25" : "1";
       return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">'
-        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0.35" y2="1">' + stops + "</linearGradient>"
+        + '<defs><linearGradient id="' + gid + '" x1="' + gx1 + '" y1="' + gy1 + '" x2="' + gx2 + '" y2="' + gy2 + '">' + stops + "</linearGradient>"
         + '<linearGradient id="' + sid + '" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.22)"/></linearGradient>'
         + '<clipPath id="' + cid + '"><path d="' + star + '"/></clipPath></defs>'
         + '<path d="' + star + '" fill="url(#' + gid + ')" stroke="rgba(90,60,0,.4)" stroke-width="2.4" stroke-linejoin="round"/>'
