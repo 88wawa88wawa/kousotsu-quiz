@@ -90,7 +90,11 @@
       .gachaResult .meta{font-size:.9rem;margin-top:4px}
       .unitIcon{margin:0 auto;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.55rem;font-weight:900;line-height:1;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
       .unitIcon.sm{width:44px;height:44px;font-size:1.2rem}
-      .collection{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      .collection{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      .colItem{min-width:0;overflow:hidden}
+      .colItem .nm{word-break:break-all}
+      .colItem .desc{word-break:break-all}
+      .colItem .ct{font-size:.74rem;margin-top:3px;word-break:break-all}
       .colItem{border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;background:var(--surface)}
       .colItem .ic{margin:0 auto 6px;width:44px;height:44px;position:relative}
       .colItem .nm{font-size:.8rem;font-weight:700;line-height:1.35}
@@ -107,7 +111,7 @@
       .cardArt{display:block;margin:0 auto;max-width:100%;max-height:220px;border-radius:10px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.18)}
       .cardArt.sm{max-height:110px;border-radius:8px}
       .trainBox{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:center}
-      .trainBtn{font-size:.8rem;font-weight:900;border-radius:999px;padding:6px 12px;border:2px solid var(--gold);background:var(--amber-bg);color:var(--ink);cursor:pointer}
+      .trainBtn{font-size:.72rem;font-weight:900;border-radius:999px;padding:5px 8px;border:2px solid var(--gold);background:var(--amber-bg);color:var(--ink);cursor:pointer;width:100%}
       .trainBtn:disabled{opacity:.5;cursor:not-allowed}
       .trainBtn.armed{background:var(--gold);color:#fff}
       .trainedTag{font-size:.74rem;font-weight:900;color:var(--gold);letter-spacing:.05em}
@@ -135,7 +139,7 @@
       .artToggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
       .artToggle button{font-size:.74rem;font-weight:700;padding:4px 10px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
       .artToggle button[aria-pressed="true"]{background:var(--gold);color:#fff}
-      .unitChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;margin-top:4px}
+      .unitChip{display:inline-block;font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 7px;color:#fff;margin-top:4px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
       .attrChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);margin-top:4px}
       .attrDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
       .colItem .desc{font-size:.78rem;color:var(--ink-soft);line-height:1.5;margin-top:4px}
@@ -1562,18 +1566,18 @@
        アイコンは公式カード絵を使わず、サブユニットのユニットカラーの記号アイコンにする。
        ★1「はじける元気！」はガチャ対象外で、最初から所持しているカード。 */
     var SUBUNITS = {
-      leo:     {name:"Leo/need", color:"#4455DD", symbol:"♪"},
-      mmj:     {name:"MORE MORE JUMP!", color:"#5FAE22", symbol:"♥"},
-      vbs:     {name:"Vivid BAD SQUAD", color:"#EE1166", symbol:"◆"},
-      wx:      {name:"ワンダーランズ×ショウタイム", color:"#F08C00", symbol:"★"},
-      nigo:    {name:"25時、ナイトコードで。", color:"#884499", symbol:"☾"},
-      none:    {name:"なし", color:"#33CCBB", symbol:"✦"},
-      unknown: {name:"未確認", color:"#9CA3AF", symbol:"？"},
-      bd:      {name:"バースデー", color:"#B8860B", symbol:"❀"}
+      leo:     {name:"Leo/need", short:"レオニ", color:"#4455DD", symbol:"♪"},
+      mmj:     {name:"MORE MORE JUMP!", short:"モモ", color:"#5FAE22", symbol:"♥"},
+      vbs:     {name:"Vivid BAD SQUAD", short:"ビビ", color:"#EE1166", symbol:"◆"},
+      wx:      {name:"ワンダーランズ×ショウタイム", short:"ダショ", color:"#F08C00", symbol:"★"},
+      nigo:    {name:"25時、ナイトコードで。", short:"ニーゴ", color:"#884499", symbol:"☾"},
+      none:    {name:"なし", short:"なし", color:"#33CCBB", symbol:"✦"},
+      unknown: {name:"未確認", short:"未確認", color:"#9CA3AF", symbol:"？"},
+      bd:      {name:"バースデー", short:"バースデー", color:"#B8860B", symbol:"❀"}
     };
     var ATTRS = {
-      "キュート":{color:"#E75480"}, "クール":{color:"#3B82C4"}, "ピュア":{color:"#7CB342"},
-      "ハッピー":{color:"#E8A020"}, "ミステリアス":{color:"#7E57C2"}, "未確認":{color:"#9CA3AF"}
+      "キュート":{color:"#E75480", c2:"#F28BB4"}, "クール":{color:"#3B82C4", c2:"#6FB1E8"}, "ピュア":{color:"#7CB342", c2:"#A5C96E"},
+      "ハッピー":{color:"#E8A020", c2:"#F5BC55"}, "ミステリアス":{color:"#7E57C2", c2:"#A586D9"}, "未確認":{color:"#9CA3AF", c2:"#B6BEC9"}
     };
     function attrOf(it){ return ATTRS[it.attr] || ATTRS["未確認"]; }
     function attrChipHTML(it){
@@ -1581,15 +1585,22 @@
       return '<span class="attrChip"><span class="attrDot" style="background:' + a.color + '"></span>属性：' + (it.attr || "未確認") + "</span>";
     }
     function subunitOf(it){ if(it && it.birthday) return SUBUNITS.none; return SUBUNITS[it.subunitKey] || SUBUNITS.unknown; }
-    /* 属性アイコン（オリジナルの記号バッジ。テキストは出さず、絵の左上に小さく重ねる） */
-    var ATTR_GLYPHS = {"キュート":"♥","クール":"◆","ピュア":"✿","ハッピー":"☀","ミステリアス":"☾"};
+    /* 属性アイコン（本家風のオリジナルSVG。テキストは出さず、絵の左上に小さく重ねる） */
+    var ATTR_SVGS = {
+      "キュート": '<ellipse cx="24" cy="13.5" rx="5" ry="7.5"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(72 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(144 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(216 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(288 24 24)"/>',
+      "クール": '<polygon points="24,7 39,33 9,33"/><polygon points="24,41 9,15 39,15"/>',
+      "ピュア": '<path d="M24 42V25" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 25C24 16 17 11 7 11c0 10 7 15 17 14z"/><path d="M24 20c0-9 7-14 17-14 0 10-7 15-17 14z"/>',
+      "ハッピー": '<path d="M24 39S9 28.5 9 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 15 5.5C39 28.5 24 39 24 39z"/>',
+      "ミステリアス": '<path d="M33 3a21 21 0 1 0 12 33A25 25 0 0 1 33 3z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>'
+    };
     function addAttrBadge(box, it){
       if(!box || !it || !it.attr || it.attr === "未確認") return;
-      var g = ATTR_GLYPHS[it.attr]; if(!g) return;
+      var svg = ATTR_SVGS[it.attr]; if(!svg) return;
+      var a = attrOf(it);
       var b = document.createElement("span");
       b.className = "attrBadge";
-      b.style.background = attrOf(it).color;
-      b.textContent = g;
+      b.style.background = "linear-gradient(135deg," + a.color + "," + (a.c2 || a.color) + ")";
+      b.innerHTML = '<svg viewBox="0 0 48 48" width="13" height="13" fill="#fff" aria-hidden="true">' + svg + '</svg>';
       b.title = "属性：" + it.attr;
       box.appendChild(b);
     }
@@ -1612,9 +1623,22 @@
       });
       return b;
     }
+    /* ユニットアイコン（本家風のオリジナルSVGマーク。文字記号だと下寄りに見えるため図形で描く） */
+    function unitMarkSVG(key, color){
+      switch(key){
+        case "leo": return '<path d="M24 4l5.6 12.4L43 18l-10 9.2 2.8 13.3L24 33.8 12.2 40.5 15 27.2 5 18l13.4-1.6z"/>';
+        case "mmj": return '<circle cx="17" cy="17" r="8.5"/><circle cx="31" cy="17" r="8.5"/><circle cx="17" cy="31" r="8.5"/><circle cx="31" cy="31" r="8.5"/><path d="M25 27q3 9-3 15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
+        case "vbs": return '<rect x="13" y="13" width="22" height="22" transform="rotate(45 24 24)"/><polygon points="26.5,13 17,27 22.5,27 20.5,35 30,21.5 24.5,21.5" fill="' + color + '"/>';
+        case "wx": return '<circle cx="7" cy="13" r="3.2"/><circle cx="24" cy="7" r="3.2"/><circle cx="41" cy="13" r="3.2"/><polygon points="7,35 7,17 16,25 24,11 32,25 41,17 41,35"/><rect x="7" y="37" width="34" height="4" rx="1.6"/>';
+        case "nigo": return '<path d="M33 3a21 21 0 1 0 12 33A25 25 0 0 1 33 3z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>';
+        case "none": return '<path d="M24 4l4.6 15.4L44 24l-15.4 4.6L24 44l-4.6-15.4L4 24l15.4-4.6z"/>';
+        default: return '<text x="24" y="32" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">?</text>';
+      }
+    }
     function unitIconHTML(it, small){
       var su = subunitOf(it);
-      return '<div class="unitIcon' + (small ? " sm" : "") + '" style="background:' + su.color + '" aria-hidden="true">' + su.symbol + "</div>";
+      var key = (it && it.birthday) ? "none" : (it ? it.subunitKey : "unknown");
+      return '<div class="unitIcon' + (small ? " sm" : "") + '" style="background:' + su.color + '" aria-hidden="true"><svg viewBox="0 0 48 48" width="64%" height="64%" fill="#fff" aria-hidden="true">' + unitMarkSVG(key, su.color) + '</svg></div>';
     }
     function starSVG(color){return '<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true"><path d="M24 4l5.6 12.4L43 18l-10 9.2 2.8 13.3L24 33.8 12.2 40.5 15 27.2 5 18l13.4-1.6z" fill="'+color+'" stroke="rgba(0,0,0,.15)"/></svg>';}
     var GACHA_ITEMS = [
@@ -2595,8 +2619,13 @@
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".desc").textContent = it.desc || "";
         var chip = d.querySelector(".unitChip");
-        chip.style.background = su.color;
-        chip.textContent = "サブユニット：" + su.name;
+        var effKey = it.birthday ? "none" : it.subunitKey;
+        if(effKey && effKey !== "none" && effKey !== "unknown" && SUBUNITS[effKey]){
+          chip.style.background = SUBUNITS[effKey].color;
+          chip.textContent = SUBUNITS[effKey].short || SUBUNITS[effKey].name;
+        } else {
+          chip.remove();
+        }
         d.querySelector(".attrBox").innerHTML = "";
         d.querySelector(".ct").textContent = it.rare + " ・ " + (n>0 ? "所持" : "未所持");
         grid.appendChild(d);
