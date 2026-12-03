@@ -97,6 +97,10 @@
       .colItem .meta{font-size:.76rem;color:var(--ink-soft);line-height:1.5;margin-top:3px;word-break:break-all}
       .colItem .ct{font-size:.78rem;color:var(--ink-soft)}
       .colItem.locked{opacity:.55}
+      /* カードイラスト（CARD_IMAGES に登録した画像） */
+      .hasArt{width:auto !important;height:auto !important}
+      .cardArt{display:block;margin:0 auto;max-width:100%;max-height:220px;border-radius:10px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+      .cardArt.sm{max-height:110px;border-radius:8px}
       .unitChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;margin-top:4px}
       .attrChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);margin-top:4px}
       .attrDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
@@ -570,7 +574,7 @@
           </div>
         </div>
       </div>
-      <footer>問題は高卒認定試験の出題範囲をもとに作ったオリジナル類題です。本番の過去問題は文部科学省のサイトで公開されています。<br />ガチャのカードは『プロジェクトセカイ カラフルステージ！ feat. 初音ミク』の鏡音リンのカード名をもとにしたファンコレクションです。公式イラストは使用していません。<br />©SEGA / ©Colorful Palette Inc. / ©Crypton Future Media, INC.</footer>
+      <footer>問題は高卒認定試験の出題範囲をもとに作ったオリジナル類題です。本番の過去問題は文部科学省のサイトで公開されています。<br />ガチャのカードは『プロジェクトセカイ カラフルステージ！ feat. 初音ミク』の鏡音リンのカード名をもとにしたファンコレクションです。<br />©SEGA / ©Colorful Palette Inc. / ©Crypton Future Media, INC.</footer>
     </div>
 
     <script>
@@ -1549,6 +1553,87 @@
       {"id": "rin-2-55", "name": "Brand New Stage", "stars": 2, "rare": "★2", "attr": "ミステリアス", "subunitKey": "mmj", "desc": "BNW"},
       {"id": "rin-1-56", "name": "はじける元気！", "stars": 1, "rare": "★1", "attr": "ミステリアス", "subunitKey": "none", "desc": "恒常", "initial": true}
     ];
+    /* ---------- カードイラスト ----------
+       使い方：右側の "" の中に、画像ファイルの場所を書く。
+         例） "rin-4-01": "img/cards/rin-4-01.png",
+       リポジトリに置いた画像なら「img/cards/ファイル名」、ネット上の画像ならURL（https://…）をそのまま書ける。
+       "" のまま（空）のカードは、今まで通りユニットカラーのアイコンで表示される。
+       画像が読み込めなかったときも、自動でアイコンに戻る。
+       図鑑では、まだ持っていないカードはネタバレ防止のためアイコン表示のまま。 */
+    var CARD_IMAGES = {
+      "rin-4-01": "",    // きらめく笑顔の先には
+      "rin-4-02": "",    // 重なる想いと歌声
+      "rin-4-03": "",    // やることがいっぱい！？
+      "rin-4-04": "",    // まねっこダンシング♪
+      "rin-4-05": "",    // リンがついてるよ！
+      "rin-4-06": "",    // 頑張るあなたへエールを
+      "rin-4-07": "",    // 小さな守護者
+      "rin-4-08": "",    // お楽しみ委員の本領発揮♪
+      "rin-4-09": "",    // 友情キューピッド
+      "rin-4-10": "",    // 届けたい歌声
+      "rin-4-11": "",    // 最前列で応援！
+      "rin-4-12": "",    // 傲慢な王女
+      "rin-4-13": "",    // メリーゴーランドでいえーい！
+      "rin-4-14": "",    // よしよしノーサンキュー！
+      "rin-4-15": "",    // おめかしは難しい
+      "rin-4-16": "",    // 夢も膨らむ山盛りブドウ
+      "rin-4-17": "",    // わたしの知らない『わたし』達
+      "rin-4-18": "",    // 初めての轟音
+      "rin-4-19": "",    // スクリーンに照らされて
+      "rin-4-20": "",    // 思い出を聞かせて
+      "rin-4-21": "",    // もうひとりのわたし
+      "rin-4-22": "",    // いがみ合いヒートアップ
+      "rin-4-23": "",    // おてんばなメロディー
+      "rin-4-24": "",    // もっと頼ってほしいんだ♪
+      "rin-4-25": "",    // 仲直りのかけ橋
+      "rin-4-26": "",    // アルバムのあの子
+      "rin-4-27": "",    // キミの笑顔のために
+      "rin-4-28": "",    // 上映中はお静かに！
+      "rin-4-29": "",    // リンちゃん達にお任せあれ！
+      "rin-4-30": "",    // 獅子舞ロボと鬼ごっこ
+      "rin-4-bd31": "",  // Happy Anniversary！！
+      "rin-4-bd32": "",  // Happy Anniversary！！2022
+      "rin-4-bd33": "",  // Happy Anniversary！！2023
+      "rin-4-bd34": "",  // Happy Anniversary！！2024
+      "rin-4-bd35": "",  // Happy Anniversary！！2025
+      "rin-3-36": "",    // 届かない声
+      "rin-3-37": "",    // 届けたい気持ちをのせて！
+      "rin-3-38": "",    // アイドル・オン・ケーキ♪
+      "rin-3-39": "",    // 出会いの意味を探して
+      "rin-3-40": "",    // 口にできない言葉
+      "rin-3-41": "",    // 輝くステージ
+      "rin-3-42": "",    // スマイルナイトタイム！
+      "rin-3-43": "",    // 作戦成功・ハイタッチ！
+      "rin-2-44": "",    // ステージのセカイ
+      "rin-2-45": "",    // 謎の道、発見！？
+      "rin-2-46": "",    // インテリシティガール
+      "rin-2-47": "",    // セカイを描いて、彩って
+      "rin-2-48": "",    // feat.リトルツインスターズ
+      "rin-2-49": "",    // ポップ・アウト・セカイ
+      "rin-2-50": "",    // 風船で飾り付け♪
+      "rin-2-51": "",    // 緊張をほぐすおまじない
+      "rin-2-52": "",    // bloomy idol♪
+      "rin-2-53": "",    // レッツ・エンジョイ文化祭♪
+      "rin-2-54": "",    // Origin Style
+      "rin-2-55": "",    // Brand New Stage
+      "rin-1-56": "",    // はじける元気！
+    };
+    function cardImageOf(it){ return CARD_IMAGES[it.localId || it.id] || ""; }
+    /* el：アイコンを入れる箱、small：小さい表示、hideArt：true ならイラストを出さない */
+    function setCardIcon(el, it, small, hideArt){
+      var src = hideArt ? "" : cardImageOf(it);
+      el.classList.remove("hasArt");
+      if(!src){ el.innerHTML = unitIconHTML(it, small); return; }
+      var img = document.createElement("img");
+      img.className = "cardArt" + (small ? " sm" : "");
+      img.alt = it.name;
+      if(small) img.loading = "lazy";
+      img.onerror = function(){ el.classList.remove("hasArt"); el.innerHTML = unitIconHTML(it, small); };
+      img.src = src;
+      el.innerHTML = "";
+      el.appendChild(img);
+      el.classList.add("hasArt");
+    }
     function initCollection(coll){
       GACHA_ITEMS.forEach(function(it){ coll[it.name] = it.initial ? 1 : 0; });
       return coll;
@@ -2113,7 +2198,7 @@
         var d = document.createElement("div");
         d.className = "colItem" + (n>0 ? "" : " locked");
         d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="desc"></div><div><span class="unitChip"></span></div><div class="attrBox"></div><div class="ct"></div>';
-        d.querySelector(".ic").innerHTML = unitIconHTML(it, true);
+        setCardIcon(d.querySelector(".ic"), it, true, n <= 0);
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".desc").textContent = it.desc || "";
         var chip = d.querySelector(".unitChip");
@@ -2149,7 +2234,7 @@
       $("gachaMsg").textContent = "";
       $("gachaResult10").classList.remove("show");
       $("gachaRare").textContent = item.rare;
-      $("gachaIcon").innerHTML = unitIconHTML(item, false);
+      setCardIcon($("gachaIcon"), item, false);
       $("gachaItem").textContent = item.name;
       $("gachaDesc").textContent = "説明：" + (item.desc || "");
       $("gachaSubunit").textContent = "サブユニット：" + subunitOf(item).name;
@@ -2184,7 +2269,7 @@
         d.className = "gacha10Item" + (idx === 9 ? " guaranteed" : "");
         d.innerHTML = '<div class="rare"></div><div class="ic"></div><div class="nm"></div><div class="tag"></div>';
         d.querySelector(".rare").textContent = it.rare;
-        d.querySelector(".ic").innerHTML = unitIconHTML(it, true);
+        setCardIcon(d.querySelector(".ic"), it, true);
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".tag").textContent = idx === 9 ? "★4確定枠" : "";
         grid.appendChild(d);
@@ -2658,7 +2743,7 @@
       var mapped = gachaRows.map(function(r){
         var local = null;
         GACHA_ITEMS.forEach(function(it){ if(it.name === r.name) local = it; });
-        if(local){ matched++; return { id:r.id, name:local.name, stars:local.stars, rare:local.rare, attr:local.attr, desc:local.desc, subunitKey:local.subunitKey, birthday:!!local.birthday, initial:!!local.initial }; }
+        if(local){ matched++; return { id:r.id, localId:local.id, name:local.name, stars:local.stars, rare:local.rare, attr:local.attr, desc:local.desc, subunitKey:local.subunitKey, birthday:!!local.birthday, initial:!!local.initial }; }
         var starMap = { "4":4, "3":3, "2":2, "1":1, star4:4, star3:3, star2:2, star1:1, ssr:4, sr:3, r:2 };
         var stars = starMap[String(r.rarity||"").toLowerCase()] || 2;
         return { id:r.id, name:r.name, stars:stars, rare:"★" + stars, attr:"未確認", desc:"", subunitKey:"unknown", initial:false };
@@ -2921,7 +3006,7 @@
       var initialItem = null;
       activeGachaItems.forEach(function(it){ if(it.initial) initialItem = it; });
       if(!initialItem || (state.collection[initialItem.name] || 0) <= 0) return;
-      $("firstGetIcon").innerHTML = unitIconHTML(initialItem, false);
+      setCardIcon($("firstGetIcon"), initialItem, false);
       $("firstGetOverlay").classList.add("show");
       $("firstGetClose").onclick = function(){
         $("firstGetOverlay").classList.remove("show");
