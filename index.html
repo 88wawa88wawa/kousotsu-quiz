@@ -129,6 +129,13 @@
       .partyPickGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;align-items:start}
       .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0;width:100%}
       .partyPickCell .partyIconBox{cursor:pointer;width:100%}
+      .partyGrid .partyIconBox{aspect-ratio:3/4}
+      .cardFrame{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
+      .cardFrame.gold{box-shadow:inset 0 0 0 2.5px #D9A62E,inset 0 0 7px rgba(217,166,46,.55)}
+      .cardFrame.rainbow{background:linear-gradient(135deg,#C97B7B,#D9A05A,#9DBE8C,#7FA3C7,#A58AC9);padding:2.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+      .rareStars{position:absolute;left:3px;bottom:3px;display:flex;gap:1px;z-index:4;pointer-events:none;line-height:0}
+      #gachaIcon,#firstGetIcon,#cardZoomImg{position:relative}
+      #partyPreviewIcons .partyPrevIcon{position:relative}
       .partyPickCell .pkCap{font-size:.68rem;font-weight:700;margin-top:3px;line-height:1.25;word-break:break-all}
       .miniBtn{padding:2px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font-size:.74rem;font-weight:700}
       #partyPreviewIcons .partyPrevIcon{flex:1 1 0;width:auto!important;height:auto!important;aspect-ratio:1/1;max-width:92px;border-radius:10px;overflow:hidden;background:#eef3f1;display:flex;align-items:center;justify-content:center;border:2px solid var(--line)}
@@ -1589,6 +1596,39 @@
     }
     function rareLabel(it){ return (it && it.birthday) ? "BD" : (it ? it.rare : ""); }
     function subunitOf(it){ if(it && it.birthday) return SUBUNITS.none; return SUBUNITS[it.subunitKey] || SUBUNITS.unknown; }
+    /* レアリティ表示：★3は金枠、★4は大人しめ虹枠。左下に星（特訓前＝金、特訓後＝大人しめ虹色）。バースデーはリボン */
+    var RAINBOW_MUTED = ["#D98880", "#E0A458", "#A9BC7A", "#7FA8C9", "#A58FD0"];
+    function starSVG(color, size){
+      return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true"><path d="M24 3l6.2 13.7L45 18.2 34.3 28.3l3 14.7L24 35.4 10.7 43l3-14.7L3 18.2 17.8 16.7z" fill="' + color + '" stroke="rgba(0,0,0,.18)" stroke-width="1.6"/></svg>';
+    }
+    function ribbonSVG(size){
+      return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">'
+        + '<path d="M23 21C14 8 3 11 5 21c1.6 8.4 12 8 18 2z" fill="#F2A7C3"/>'
+        + '<path d="M25 21c9-13 20-10 18 0-1.6 8.4-12 8-18 2z" fill="#B49AD8"/>'
+        + '<path d="M17 25l-3.5 14L21 35l3 6 3-6 7.5 4L31 25c-4.5 2.4-9.5 2.4-14 0z" fill="#C9A0DC"/>'
+        + '<circle cx="24" cy="22" r="5" fill="#E5B7E8" stroke="rgba(0,0,0,.12)"/>'
+        + '<ellipse cx="13" cy="17" rx="4" ry="2.2" fill="rgba(255,255,255,.55)" transform="rotate(-24 13 17)"/>'
+        + "</svg>";
+    }
+    function decorateCardBox(box, it, mode, big){
+      if(!box || !it) return;
+      if(!it.birthday && (it.rare === "★3" || it.rare === "★4")){
+        var fr = document.createElement("span");
+        fr.className = "cardFrame " + (it.rare === "★4" ? "rainbow" : "gold");
+        box.appendChild(fr);
+      }
+      var wrap = document.createElement("span");
+      wrap.className = "rareStars";
+      if(it.birthday){
+        wrap.innerHTML = ribbonSVG(big ? 24 : 16);
+      } else {
+        var n = parseInt(String(it.rare).replace("★", ""), 10) || 0;
+        var html = "";
+        for(var i = 0; i < n; i++) html += starSVG(mode === "after" ? RAINBOW_MUTED[i % RAINBOW_MUTED.length] : "#E9B949", big ? 16 : 11);
+        wrap.innerHTML = html;
+      }
+      box.appendChild(wrap);
+    }
     /* 属性アイコン（本家風のオリジナルSVG。テキストは出さず、絵の左上に小さく重ねる） */
     var ATTR_SVGS = {
       "キュート": '<ellipse cx="24" cy="13.5" rx="5" ry="7.5"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(72 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(144 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(216 24 24)"/><ellipse cx="24" cy="13.5" rx="5" ry="7.5" transform="rotate(288 24 24)"/>',
@@ -1945,7 +1985,7 @@
           var it = name ? itemByName(name) : null;
           var box = document.createElement("div");
           box.className = "partyIconBox" + (partyPickSlot === idx ? " sel" : "") + (it ? "" : " empty");
-          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); }
+          if(it){ setCardIcon(box, it, true, false, artModeOf(it)); addAttrBadge(box, it); decorateCardBox(box, it, artModeOf(it)); }
           else box.innerHTML = "<span style=\"font-weight:900;font-size:1.7rem;color:#9aa5a1;line-height:1\">+</span>";
           box.title = it ? it.name : "メンバーを選ぶ";
           box.addEventListener("click", function(){ partyPickSlot = (partyPickSlot === idx) ? -1 : idx; renderParty(); });
@@ -1993,9 +2033,14 @@
           var ib = document.createElement("div"); ib.className = "partyIconBox";
           setCardIcon(ib, it, true, false, artModeOf(it));
           addAttrBadge(ib, it);
+          decorateCardBox(ib, it, artModeOf(it));
           var cap = document.createElement("div"); cap.className = "pkCap";
-          cap.textContent = rareLabel(it) + " " + it.name + " Lv." + cardLevelOf(it);
-          cell.appendChild(ib); cell.appendChild(cap);
+          cap.textContent = it.name;
+          var pLv = document.createElement("div");
+          var pLvS = document.createElement("span"); pLvS.className = "partyLvText";
+          pLvS.textContent = "Lv." + cardLevelOf(it) + " / " + cardMaxLevel(it);
+          pLv.appendChild(pLvS);
+          cell.appendChild(ib); cell.appendChild(cap); cell.appendChild(pLv);
           cell.addEventListener("click", function(){
             if(state.party[partyPickSlot]) state.party[partyPickSlot] = it.name; else state.party.push(it.name);
             partyPickSlot = -1; saveLocalBackup(); renderParty();
@@ -2016,7 +2061,7 @@
         var box = document.createElement("div");
         var it = state.party[i] ? itemByName(state.party[i]) : null;
         box.className = "partyPrevIcon" + (it ? "" : " empty");
-        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true, false, artModeOf(it)); }
+        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true, false, artModeOf(it)); decorateCardBox(box, it, artModeOf(it)); }
         else box.title = "メンバー未設定";
         wrap.appendChild(box);
       }
@@ -2624,6 +2669,7 @@
         d.className = "colItem" + (n>0 ? "" : " locked");
         d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="desc"></div><div><span class="unitChip"></span></div><div class="attrBox"></div><div class="ct"></div><div class="trainBox"></div>';
         setCardIcon(d.querySelector(".ic"), it, true, n <= 0, artModeOf(it));
+        decorateCardBox(d.querySelector(".ic"), it, artModeOf(it));
         if(n > 0){
           var icEl = d.querySelector(".ic");
           addAttrBadge(icEl, it);
@@ -2667,13 +2713,13 @@
         var b = document.createElement("button");
         b.type = "button"; b.className = "trainBtn";
         var enough = state.tickets >= cost;
-        b.textContent = "特訓する（チケット" + cost + "枚）";
+        b.textContent = "特訓する";
         if(!enough){ b.disabled = true; b.title = "チケットが足りません"; }
         b.addEventListener("click", function(){
           if(b.dataset.armed === "1"){ trainCard(it); return; }
           b.dataset.armed = "1"; b.classList.add("armed");
           b.textContent = "本当に特訓する？（もう一度タップ）";
-          setTimeout(function(){ if(b.isConnected && b.dataset.armed === "1"){ b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "特訓する（チケット" + cost + "枚）"; } }, 4000);
+          setTimeout(function(){ if(b.isConnected && b.dataset.armed === "1"){ b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "特訓する"; } }, 4000);
         });
         box.appendChild(b);
         return;
@@ -2767,6 +2813,7 @@
         wrap.appendChild(img);
       } else {
         setCardIcon(wrap, zoomItem, false);
+      decorateCardBox(wrap, zoomItem, artModeOf(zoomItem), true);
       }
       if(canSwapArt(zoomItem)) wrap.appendChild(makeArtSwapBtn(zoomItem, true, function(){ renderZoom(); renderGacha(); }));
       $("zoomName").textContent = zoomItem.name;
@@ -2799,6 +2846,7 @@
       $("gachaResult10").classList.remove("show");
       $("gachaRare").textContent = rareLabel(item);
       setCardIcon($("gachaIcon"), item, false);
+      decorateCardBox($("gachaIcon"), item, artModeOf(item));
       $("gachaItem").textContent = item.name;
       $("gachaDesc").textContent = "説明：" + (item.desc || "");
       $("gachaSubunit").textContent = "サブユニット：" + subunitOf(item).name;
@@ -2834,6 +2882,7 @@
         d.innerHTML = '<div class="rare"></div><div class="ic"></div><div class="nm"></div><div class="tag"></div>';
         d.querySelector(".rare").textContent = rareLabel(it);
         setCardIcon(d.querySelector(".ic"), it, true);
+        decorateCardBox(d.querySelector(".ic"), it, artModeOf(it));
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".tag").textContent = idx === 9 ? "★4確定枠" : "";
         grid.appendChild(d);
@@ -3631,6 +3680,7 @@
       activeGachaItems.forEach(function(it){ if(it.initial) initialItem = it; });
       if(!initialItem || (state.collection[initialItem.name] || 0) <= 0) return;
       setCardIcon($("firstGetIcon"), initialItem, false);
+      decorateCardBox($("firstGetIcon"), initialItem, artModeOf(initialItem));
       $("firstGetOverlay").classList.add("show");
       $("firstGetClose").onclick = function(){
         $("firstGetOverlay").classList.remove("show");
