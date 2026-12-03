@@ -101,6 +101,14 @@
       .hasArt{width:auto !important;height:auto !important}
       .cardArt{display:block;margin:0 auto;max-width:100%;max-height:220px;border-radius:10px;object-fit:contain;box-shadow:0 2px 8px rgba(0,0,0,.18)}
       .cardArt.sm{max-height:110px;border-radius:8px}
+      .trainBox{margin-top:8px;display:flex;flex-direction:column;gap:6px;align-items:center}
+      .trainBtn{font-size:.8rem;font-weight:900;border-radius:999px;padding:6px 12px;border:2px solid var(--gold);background:var(--amber-bg);color:var(--ink);cursor:pointer}
+      .trainBtn:disabled{opacity:.5;cursor:not-allowed}
+      .trainBtn.armed{background:var(--gold);color:#fff}
+      .trainedTag{font-size:.74rem;font-weight:900;color:var(--gold);letter-spacing:.05em}
+      .artToggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+      .artToggle button{font-size:.74rem;font-weight:700;padding:4px 10px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}
+      .artToggle button[aria-pressed="true"]{background:var(--gold);color:#fff}
       .unitChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;margin-top:4px}
       .attrChip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--surface2);border:1px solid var(--line);color:var(--ink);margin-top:4px}
       .attrDot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:baseline}
@@ -385,7 +393,7 @@
         <div class="guideBanner">クイズを1セット（10問）最後まで終えると、ガチャチケットが1枚もらえるよ。貯めて鏡音リンのカードをコレクションしよう！</div>
         <div class="card">
           <h2>ごほうびガチャ（鏡音リン）</h2>
-          <p>クイズを <b>1セット（10問）</b> 最後まで終えると、チケットが1枚もらえます。集めたカードは図鑑に残ります。ガチャは<b>被りなし</b>で、まだ持っていないカードだけが出ます。10連の最後の1枠は<b>★4確定</b>です（★4を全部集めきっている場合は、未所持のバースデー→★3→★2の順に出ます）。</p>
+          <p>クイズを <b>1セット（10問）</b> 最後まで終えると、チケットが1枚もらえます。集めたカードは図鑑に残ります。ガチャは<b>被りなし</b>で、まだ持っていないカードだけが出ます。10連の最後の1枠は<b>★4確定</b>です（★4を全部集めきっている場合は、未所持のバースデー→★3→★2の順に出ます）。<br />持っている★3はチケット3枚、★4はチケット5枚で<b>特訓</b>できます（図鑑のカードの下のボタンから）。特訓すると、特訓後の絵に切り替えられるようになります。バースデーカードは特訓できません。</p>
           <div class="gachaStage">
             <p>いまのチケット：<b id="gachaTicketCount">0</b> 枚</p>
             <div class="gachaBtns">
@@ -1461,6 +1469,8 @@
       if(!state.cleared || typeof state.cleared !== "object") state.cleared = {};
       if(!state.seenQ || typeof state.seenQ !== "object") state.seenQ = {};
       if(!state.bookmarks || typeof state.bookmarks !== "object") state.bookmarks = {};
+      if(!state.trained || typeof state.trained !== "object") state.trained = {};
+      if(!state.artView || typeof state.artView !== "object") state.artView = {};
     }
 
     /* ---------- ガチャアイテム（鏡音リン カード） ----------
@@ -1618,10 +1628,99 @@
       "rin-2-55": "",    // Brand New Stage
       "rin-1-56": "",    // はじける元気！
     };
-    function cardImageOf(it){ return CARD_IMAGES[it.localId || it.id] || ""; }
-    /* el：アイコンを入れる箱、small：小さい表示、hideArt：true ならイラストを出さない */
-    function setCardIcon(el, it, small, hideArt){
-      var src = hideArt ? "" : cardImageOf(it);
+    /* ---------- 特訓後のカードイラスト ----------
+       ★3・★4（バースデーを除く）だけ。書き方は上の CARD_IMAGES と同じ。
+       特訓後の画像が "" のままなら、特訓後も特訓前の画像が表示される。 */
+    var CARD_IMAGES_TRAINED = {
+      "rin-4-01": "",    // きらめく笑顔の先には
+      "rin-4-02": "",    // 重なる想いと歌声
+      "rin-4-03": "",    // やることがいっぱい！？
+      "rin-4-04": "",    // まねっこダンシング♪
+      "rin-4-05": "",    // リンがついてるよ！
+      "rin-4-06": "",    // 頑張るあなたへエールを
+      "rin-4-07": "",    // 小さな守護者
+      "rin-4-08": "",    // お楽しみ委員の本領発揮♪
+      "rin-4-09": "",    // 友情キューピッド
+      "rin-4-10": "",    // 届けたい歌声
+      "rin-4-11": "",    // 最前列で応援！
+      "rin-4-12": "",    // 傲慢な王女
+      "rin-4-13": "",    // メリーゴーランドでいえーい！
+      "rin-4-14": "",    // よしよしノーサンキュー！
+      "rin-4-15": "",    // おめかしは難しい
+      "rin-4-16": "",    // 夢も膨らむ山盛りブドウ
+      "rin-4-17": "",    // わたしの知らない『わたし』達
+      "rin-4-18": "",    // 初めての轟音
+      "rin-4-19": "",    // スクリーンに照らされて
+      "rin-4-20": "",    // 思い出を聞かせて
+      "rin-4-21": "",    // もうひとりのわたし
+      "rin-4-22": "",    // いがみ合いヒートアップ
+      "rin-4-23": "",    // おてんばなメロディー
+      "rin-4-24": "",    // もっと頼ってほしいんだ♪
+      "rin-4-25": "",    // 仲直りのかけ橋
+      "rin-4-26": "",    // アルバムのあの子
+      "rin-4-27": "",    // キミの笑顔のために
+      "rin-4-28": "",    // 上映中はお静かに！
+      "rin-4-29": "",    // リンちゃん達にお任せあれ！
+      "rin-4-30": "",    // 獅子舞ロボと鬼ごっこ
+      "rin-3-36": "",    // 届かない声
+      "rin-3-37": "",    // 届けたい気持ちをのせて！
+      "rin-3-38": "",    // アイドル・オン・ケーキ♪
+      "rin-3-39": "",    // 出会いの意味を探して
+      "rin-3-40": "",    // 口にできない言葉
+      "rin-3-41": "",    // 輝くステージ
+      "rin-3-42": "",    // スマイルナイトタイム！
+      "rin-3-43": "",    // 作戦成功・ハイタッチ！
+    };
+    /* mode が "after" なら特訓後の画像（なければ特訓前の画像）を返す */
+    function cardImageOf(it, mode){
+      var key = it.localId || it.id;
+      if(mode === "after" && CARD_IMAGES_TRAINED[key]) return CARD_IMAGES_TRAINED[key];
+      return CARD_IMAGES[key] || "";
+    }
+    /* ---------- 特訓 ----------
+       ★3はチケット3枚、★4はチケット5枚で特訓できる（バースデー・★2・★1は特訓なし）。
+       特訓したカードは、サーバーの user_gacha.count を 2 にして記録する（1＝所持、2＝所持＋特訓済み）。
+       チケット枚数は「クリアしたセット数 − ガチャを引いた枚数 − 特訓に使った枚数」で計算する。 */
+    function trainCost(it){
+      if(!it || it.birthday) return 0;
+      if(it.stars === 4) return 5;
+      if(it.stars === 3) return 3;
+      return 0;
+    }
+    function isTrained(it){ return !!(state.trained && state.trained[it.name]); }
+    function trainingSpent(){
+      var n = 0;
+      activeGachaItems.forEach(function(it){ if(isTrained(it)) n += trainCost(it); });
+      return n;
+    }
+    /* 図鑑でどちらの絵を見せるか（特訓済みなら最初は特訓後） */
+    function artModeOf(it){
+      if(!isTrained(it)) return "before";
+      return (state.artView && state.artView[it.name] === "before") ? "before" : "after";
+    }
+    function trainCard(it){
+      var cost = trainCost(it);
+      if(!cost || isTrained(it) || !((state.collection[it.name] || 0) > 0)) return;
+      if(state.tickets < cost) return;
+      guardExtras();
+      state.tickets -= cost;
+      state.trained[it.name] = true;
+      state.artView[it.name] = "after";
+      renderChips(); renderGacha();
+      $("gachaMsg").textContent = "「" + it.name + "」の特訓が完了！ 図鑑で特訓前・特訓後の絵を切り替えられるよ。";
+      saveLocalBackup();
+      if(!sbSession) return;
+      saveUserGacha(it)
+        .then(function(){ showSync("特訓の結果をサーバーに保存しました。", "ok"); })
+        .catch(function(){
+          lsSet(LS_PENDING_SYNC, "progress");
+          saveLocalBackup();
+          showSync("特訓の結果をサーバーに保存できませんでした。この端末にバックアップを残してあります。次にログインしたときに、自動でサーバーへ送り直します。", "ng");
+        });
+    }
+    /* el：アイコンを入れる箱、small：小さい表示、hideArt：true ならイラストを出さない、mode："before"/"after" */
+    function setCardIcon(el, it, small, hideArt, mode){
+      var src = hideArt ? "" : cardImageOf(it, mode);
       el.classList.remove("hasArt");
       if(!src){ el.innerHTML = unitIconHTML(it, small); return; }
       var img = document.createElement("img");
@@ -1655,7 +1754,7 @@
         total:0, correct:0, correctSinceTicket:0, tickets:0, setsCompleted:0,
         xp:0, streakAll:0, bestStreakAll:0, completeShown:false,
         subjects:{}, collection:{}, seen:{},
-        cleared:{}, seenQ:{}, bookmarks:{}
+        cleared:{}, seenQ:{}, bookmarks:{}, trained:{}, artView:{}
       };
     }
     /* ---------- ランク（経験値） ----------
@@ -2197,8 +2296,9 @@
         var su = subunitOf(it);
         var d = document.createElement("div");
         d.className = "colItem" + (n>0 ? "" : " locked");
-        d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="desc"></div><div><span class="unitChip"></span></div><div class="attrBox"></div><div class="ct"></div>';
-        setCardIcon(d.querySelector(".ic"), it, true, n <= 0);
+        d.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="desc"></div><div><span class="unitChip"></span></div><div class="attrBox"></div><div class="ct"></div><div class="trainBox"></div>';
+        setCardIcon(d.querySelector(".ic"), it, true, n <= 0, artModeOf(it));
+        if(n > 0) buildTrainBox(d.querySelector(".trainBox"), d.querySelector(".ic"), it);
         d.querySelector(".nm").textContent = it.name;
         d.querySelector(".desc").textContent = it.desc || "";
         var chip = d.querySelector(".unitChip");
@@ -2208,6 +2308,45 @@
         d.querySelector(".ct").textContent = it.rare + " ・ " + (n>0 ? "所持" : "未所持");
         grid.appendChild(d);
       });
+    }
+    /* 図鑑カードの下に、特訓ボタン または 特訓前/特訓後の切り替えを付ける */
+    function buildTrainBox(box, icBox, it){
+      var cost = trainCost(it);
+      if(!cost){ box.remove(); return; }
+      if(!isTrained(it)){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "trainBtn";
+        var enough = state.tickets >= cost;
+        b.textContent = "特訓する（チケット" + cost + "枚）";
+        if(!enough){ b.disabled = true; b.title = "チケットが足りません"; }
+        b.addEventListener("click", function(){
+          if(b.dataset.armed === "1"){ trainCard(it); return; }
+          b.dataset.armed = "1"; b.classList.add("armed");
+          b.textContent = "本当に特訓する？（もう一度タップ）";
+          setTimeout(function(){ if(b.isConnected && b.dataset.armed === "1"){ b.dataset.armed = ""; b.classList.remove("armed"); b.textContent = "特訓する（チケット" + cost + "枚）"; } }, 4000);
+        });
+        box.appendChild(b);
+        return;
+      }
+      var tag = document.createElement("div");
+      tag.className = "trainedTag"; tag.textContent = "★ 特訓済み ★";
+      box.appendChild(tag);
+      var tg = document.createElement("div");
+      tg.className = "artToggle"; tg.setAttribute("role", "group"); tg.setAttribute("aria-label", "表示する絵");
+      [["before","特訓前"],["after","特訓後"]].forEach(function(m){
+        var bt = document.createElement("button");
+        bt.type = "button"; bt.textContent = m[1];
+        bt.setAttribute("aria-pressed", artModeOf(it) === m[0] ? "true" : "false");
+        bt.addEventListener("click", function(){
+          guardExtras();
+          state.artView[it.name] = m[0];
+          tg.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x === bt ? "true" : "false"); });
+          setCardIcon(icBox, it, true, false, m[0]);
+          saveLocalBackup();
+        });
+        tg.appendChild(bt);
+      });
+      box.appendChild(tg);
     }
     ["colFilterRare","colFilterAttr","colFilterUnit","colFilterOwned","colSort"].forEach(function(id){
       var el = document.getElementById(id);
@@ -2709,6 +2848,7 @@
       });
       activeGachaItems.forEach(function(it){
         var n = (stateObj.collection[it.name] || 0) > 0 ? 1 : 0;
+        if(n > 0 && stateObj.trained && stateObj.trained[it.name]) n = 2;
         if(n > 0 && !it.initial){
           jobs.push(sbRest("user_gacha", {
             method: "POST",
@@ -2792,6 +2932,12 @@
       if(bs.bookmarks && typeof bs.bookmarks === "object"){
         Object.keys(bs.bookmarks).forEach(function(k){ if(!state.bookmarks[k]) state.bookmarks[k] = bs.bookmarks[k]; });
       }
+      if(bs.trained && typeof bs.trained === "object"){
+        Object.keys(bs.trained).forEach(function(k){ if(bs.trained[k]) state.trained[k] = true; });
+      }
+      if(bs.artView && typeof bs.artView === "object"){
+        Object.keys(bs.artView).forEach(function(k){ if(!state.artView[k]) state.artView[k] = bs.artView[k]; });
+      }
     }
     function loadFromServer(){
       if(!sbSession) return Promise.resolve(false);
@@ -2830,6 +2976,7 @@
             var item = null;
             activeGachaItems.forEach(function(it){ if(it.id === r.item_id) item = it; });
             if(item){ state.collection[item.name] = (r.count || 0) > 0 ? 1 : 0; }
+            if(item && (r.count || 0) >= 2 && trainCost(item) > 0){ guardExtras(); state.trained[item.name] = true; }
           });
           normalizeCollectionCounts();
           draws = countGachaDraws(state.collection);
@@ -2839,7 +2986,7 @@
         var bkSnap = readBackupSnapshot();
         var bkSets = (bkSnap && bkSnap.state && typeof bkSnap.state.setsCompleted === "number") ? bkSnap.state.setsCompleted : 0;
         state.setsCompleted = Math.max(state.setsCompleted || 0, bkSets);
-        state.tickets = Math.max(0, state.setsCompleted - draws);
+        state.tickets = Math.max(0, state.setsCompleted - draws - trainingSpent());
         state.correctSinceTicket = 0;
         if((state.xp || 0) < correct * 10) state.xp = correct * 10;
         state.learner = sbSession.loginId;
@@ -2870,13 +3017,14 @@
               var item = null;
               activeGachaItems.forEach(function(it){ if(it.id === r.item_id) item = it; });
               if(item && (r.count || 0) > 0 && !((state.collection[item.name] || 0) > 0)) state.collection[item.name] = 1;
+              if(item && (r.count || 0) >= 2 && trainCost(item) > 0){ guardExtras(); state.trained[item.name] = true; }
             });
           }
           var t = 0, c = 0, dr = 0;
           Object.keys(SUBJECTS).forEach(function(k){ t += state.subjects[k].answered; c += state.subjects[k].correct; });
           dr = countGachaDraws(state.collection);
           state.total = t; state.correct = c;
-          state.tickets = Math.max(0, (state.setsCompleted || 0) - dr);
+          state.tickets = Math.max(0, (state.setsCompleted || 0) - dr - trainingSpent());
           state.correctSinceTicket = 0;
           if((state.xp || 0) < c * 10) state.xp = c * 10;
           normalizeCollectionCounts();
@@ -2922,7 +3070,7 @@
         headers: { "Prefer": "resolution=merge-duplicates,return=minimal" },
         body: {
           user_id: sbSession.userId, item_id: item.id,
-          count: 1,
+          count: isTrained(item) ? 2 : 1,
           last_obtained_at: new Date().toISOString()
         }
       });
