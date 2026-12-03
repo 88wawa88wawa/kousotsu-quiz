@@ -143,6 +143,10 @@
       .partyIconBox .artWrap img.cardArt,#partyPreviewIcons .partyPrevIcon .artWrap img.cardArt{position:absolute;inset:0}
       .rareStars{position:absolute;left:3px;bottom:3px;display:flex;gap:1px;z-index:4;pointer-events:none;line-height:0}
       .partyIconBox .rareStars,#partyPreviewIcons .partyPrevIcon .rareStars{left:2px;bottom:2px;gap:0}
+      .partyIconBox .attrBadge,#partyPreviewIcons .partyPrevIcon .attrBadge{width:15px;height:15px;top:2px;left:2px}
+      .partyIconBox .attrBadge svg,#partyPreviewIcons .partyPrevIcon .attrBadge svg{width:9px;height:9px}
+      .partyPrevCell{flex:1 1 0;min-width:0;max-width:92px;text-align:center}
+      #partyPreviewIcons .partyPrevCell .partyPrevIcon{flex:none;width:100%!important;max-width:none}
       #gachaIcon,#firstGetIcon,#cardZoomImg{position:relative}
       #partyPreviewIcons .partyPrevIcon{position:relative}
       .partyPickCell .pkCap{font-size:.68rem;font-weight:700;margin-top:3px;line-height:1.25;word-break:break-all}
@@ -1673,11 +1677,11 @@
       var wrap = document.createElement("span");
       wrap.className = "rareStars";
       if(it.birthday){
-        wrap.innerHTML = ribbonSVG(tiny ? 13 : (big ? 24 : 16));
+        wrap.innerHTML = ribbonSVG(tiny ? 12 : (big ? 24 : 16));
       } else {
         var n = parseInt(String(it.rare).replace("★", ""), 10) || 0;
         var html = "";
-        for(var i = 0; i < n; i++) html += rareStarSVG(mode, tiny ? 10 : (big ? 20 : 14));
+        for(var i = 0; i < n; i++) html += rareStarSVG(mode, tiny ? 9 : (big ? 20 : 14));
         wrap.innerHTML = html;
       }
       target.appendChild(wrap);
@@ -2113,12 +2117,31 @@
       guardExtras();
       wrap.innerHTML = "";
       for(var i = 0; i < PARTY_MAX; i++){
-        var box = document.createElement("div");
         var it = state.party[i] ? itemByName(state.party[i]) : null;
+        var cell = document.createElement("div"); cell.className = "partyPrevCell";
+        var box = document.createElement("div");
         box.className = "partyPrevIcon" + (it ? "" : " empty");
-        if(it){ box.title = it.name + "（Lv." + cardLevelOf(it) + "）"; setCardIcon(box, it, true, false, artModeOf(it)); decorateCardBox(box, it, artModeOf(it), false, true); }
-        else box.title = "メンバー未設定";
-        wrap.appendChild(box);
+        if(it){
+          box.title = it.name + "（Lv." + cardLevelOf(it) + "）";
+          setCardIcon(box, it, true, false, artModeOf(it));
+          addAttrBadge(box, it);
+          decorateCardBox(box, it, artModeOf(it), false, true);
+          cell.appendChild(box);
+          var lv = cardLevelOf(it), mx = cardMaxLevel(it);
+          var lvLine = document.createElement("div");
+          var lvSpan = document.createElement("span"); lvSpan.className = "partyLvText";
+          lvSpan.textContent = "Lv." + lv + " / " + mx;
+          lvLine.appendChild(lvSpan);
+          var bar = document.createElement("div"); bar.className = "partyLvBar";
+          var fill = document.createElement("i");
+          fill.style.width = (lv >= mx ? 100 : Math.round(((cardExpOf(it) % CARD_EXP_PER_LEVEL) / CARD_EXP_PER_LEVEL) * 100)) + "%";
+          bar.appendChild(fill);
+          cell.appendChild(lvLine); cell.appendChild(bar);
+        } else {
+          box.title = "メンバー未設定";
+          cell.appendChild(box);
+        }
+        wrap.appendChild(cell);
       }
     }
 
