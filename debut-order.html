@@ -74,9 +74,7 @@ document.getElementById('exportBtn').addEventListener('click', function(){
     .filter(function(e){ return !isNaN(e.n); })
     .sort(function(a, b){ return a.n - b.n; });
   var lines = entries.map(function(e){ return e.n + '：' + e.name; });
-  document.getElementById('out').value = '【登場順】
-' + lines.join('
-');
+  document.getElementById('out').value = '【登場順】' + String.fromCharCode(10) + lines.join(String.fromCharCode(10));
 });
 document.getElementById('copyBtn').addEventListener('click', function(){
   var t = document.getElementById('out');
