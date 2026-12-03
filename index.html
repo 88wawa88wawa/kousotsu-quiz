@@ -2882,19 +2882,27 @@
 
     function applyGachaMaster(gachaRows){
       if(!gachaRows || !gachaRows.length) return;
-      // サーバーのマスタに同名カードがあれば、ローカルの表示情報（レアリティ・登場イベント・サブユニット）を引き継ぐ。
-      // 同名カードが1枚もなければ、ローカルのリンカード一覧をそのまま使う。
-      var matched = 0;
-      var mapped = gachaRows.map(function(r){
-        var local = null;
-        GACHA_ITEMS.forEach(function(it){ if(it.name === r.name) local = it; });
-        if(local){ matched++; return { id:r.id, localId:local.id, name:local.name, stars:local.stars, rare:local.rare, attr:local.attr, desc:local.desc, subunitKey:local.subunitKey, birthday:!!local.birthday, initial:!!local.initial }; }
-        var starMap = { "4":4, "3":3, "2":2, "1":1, star4:4, star3:3, star2:2, star1:1, ssr:4, sr:3, r:2 };
-        var stars = starMap[String(r.rarity||"").toLowerCase()] || 2;
-        return { id:r.id, name:r.name, stars:stars, rare:"★" + stars, attr:"未確認", desc:"", subunitKey:"unknown", initial:false };
+      // 合体ルール（2026-12-03修正）：サーバーのマスタは「差し替え」ではなく「追加・統合」として扱う。
+      // ローカルのカード一覧を土台に残し、同名のサーバー行があればそのidだけを結びつけ、
+      // ローカルに無いサーバー行は末尾に追加する。ローカルのカードが消えることはない。
+      var starMap = { "4":4, "3":3, "2":2, "1":1, star4:4, star3:3, star2:2, star1:1, ssr:4, sr:3, r:2 };
+      var union = GACHA_ITEMS.slice();
+      gachaRows.forEach(function(r){
+        var localIdx = -1;
+        for(var i = 0; i < union.length; i++){ if(union[i].name === r.name){ localIdx = i; break; } }
+        if(localIdx >= 0){
+          var merged = {};
+          var src = union[localIdx];
+          for(var k in src){ if(Object.prototype.hasOwnProperty.call(src, k)) merged[k] = src[k]; }
+          merged.localId = src.id;
+          merged.id = r.id;
+          union[localIdx] = merged;
+        } else {
+          var stars = starMap[String(r.rarity||"").toLowerCase()] || 2;
+          union.push({ id:r.id, name:r.name, stars:stars, rare:"★" + stars, attr:"未確認", desc:(r.description || ""), subunitKey:"unknown", initial:false });
+        }
       });
-      if(!matched) return;
-      activeGachaItems = mapped;
+      activeGachaItems = union;
       serverGachaLoaded = true;
       activeGachaItems.forEach(function(it){ if(state.collection[it.name] == null) state.collection[it.name] = it.initial ? 1 : 0; });
     }
