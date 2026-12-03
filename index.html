@@ -130,9 +130,15 @@
       .partyPickCell{cursor:pointer;text-align:center;background:none;border:none;color:var(--ink);padding:0;width:100%}
       .partyPickCell .partyIconBox{cursor:pointer;width:100%}
       .partyGrid .partyIconBox{aspect-ratio:3/4}
-      .cardFrame{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2}
-      .cardFrame.gold{box-shadow:inset 0 0 0 2.5px #D9A62E,inset 0 0 7px rgba(217,166,46,.55)}
-      .cardFrame.rainbow{background:linear-gradient(135deg,#C97B7B,#D9A05A,#9DBE8C,#7FA3C7,#A58AC9);padding:2.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+      .cardFrame{position:absolute;inset:0;border-radius:8px;pointer-events:none;z-index:2;padding:2.5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+      .cardFrame.gold{background:linear-gradient(160deg,#F7DC6F,#D9A62E 38%,#FFF3B0 55%,#C8912A)}
+      .cardFrame.rainbow{background:linear-gradient(135deg,#FF8FA3,#FFB35C,#FFE066,#8FE388,#6EC6FF,#B28DFF)}
+      .cardFrame.warm{background:linear-gradient(135deg,#FFE3B3,#FFB37C,#FF9E7A,#FFD9A0)}
+      .partyIconBox .cardFrame,.partyPrevIcon .cardFrame{border-radius:12px}
+      #cardZoomImg .cardFrame{border-radius:14px}
+      .artWrap{position:relative;display:inline-block;line-height:0;max-width:100%}
+      .partyIconBox .artWrap,#partyPreviewIcons .partyPrevIcon .artWrap{display:block;width:100%;height:100%}
+      .rareStars svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
       .rareStars{position:absolute;left:3px;bottom:3px;display:flex;gap:1px;z-index:4;pointer-events:none;line-height:0}
       #gachaIcon,#firstGetIcon,#cardZoomImg{position:relative}
       #partyPreviewIcons .partyPrevIcon{position:relative}
@@ -482,7 +488,7 @@
               <select id="colFilterRare" aria-label="レアリティで絞り込む">
                 <option value="all">すべて</option>
                 <option value="4">★4</option>
-                <option value="bd">BD</option>
+                <option value="bd">AN</option>
                 <option value="3">★3</option>
                 <option value="2">★2</option>
                 <option value="1">★1</option>
@@ -1594,12 +1600,22 @@
       var a = attrOf(it);
       return '<span class="attrChip"><span class="attrDot" style="background:' + a.color + '"></span>属性：' + (it.attr || "未確認") + "</span>";
     }
-    function rareLabel(it){ return (it && it.birthday) ? "BD" : (it ? it.rare : ""); }
+    function rareLabel(it){ return (it && it.birthday) ? "AN" : (it ? it.rare : ""); }
     function subunitOf(it){ if(it && it.birthday) return SUBUNITS.none; return SUBUNITS[it.subunitKey] || SUBUNITS.unknown; }
     /* レアリティ表示：★3は金枠、★4は大人しめ虹枠。左下に星（特訓前＝金、特訓後＝大人しめ虹色）。バースデーはリボン */
     var RAINBOW_MUTED = ["#D98880", "#E0A458", "#A9BC7A", "#7FA8C9", "#A58FD0"];
-    function starSVG(color, size){
-      return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true"><path d="M24 3l6.2 13.7L45 18.2 34.3 28.3l3 14.7L24 35.4 10.7 43l3-14.7L3 18.2 17.8 16.7z" fill="' + color + '" stroke="rgba(0,0,0,.18)" stroke-width="1.6"/></svg>';
+    var rareStarSeq = 0;
+    function rareStarSVG(mode, size){
+      rareStarSeq++;
+      var gid = "rsg" + rareStarSeq;
+      var stops = mode === "after"
+        ? '<stop offset="0" stop-color="#FF8FA3"/><stop offset=".25" stop-color="#FFB35C"/><stop offset=".45" stop-color="#FFE066"/><stop offset=".65" stop-color="#8FE388"/><stop offset=".85" stop-color="#6EC6FF"/><stop offset="1" stop-color="#B28DFF"/>'
+        : '<stop offset="0" stop-color="#FFE98A"/><stop offset=".55" stop-color="#F5B921"/><stop offset="1" stop-color="#D9940D"/>';
+      return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">'
+        + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0.7" y2="1">' + stops + "</linearGradient></defs>"
+        + '<path d="M24 4l6 13.2L44.5 19 34 29l2.9 14.3L24 36 11.1 43.3 14 29 3.5 19 18 17.2z" fill="url(#' + gid + ')" stroke="rgba(120,72,0,.35)" stroke-width="2" stroke-linejoin="round"/>'
+        + '<ellipse cx="19" cy="16" rx="4.6" ry="2.6" fill="rgba(255,255,255,.5)" transform="rotate(-28 19 16)"/>'
+        + "</svg>";
     }
     function ribbonSVG(size){
       return '<svg viewBox="0 0 48 48" width="' + size + '" height="' + size + '" aria-hidden="true">'
@@ -1612,10 +1628,20 @@
     }
     function decorateCardBox(box, it, mode, big){
       if(!box || !it) return;
-      if(!it.birthday && (it.rare === "★3" || it.rare === "★4")){
+      var target = box;
+      var img = box.querySelector("img.cardArt");
+      if(img){
+        var w = document.createElement("span");
+        w.className = "artWrap";
+        img.parentNode.insertBefore(w, img);
+        w.appendChild(img);
+        target = w;
+      }
+      var frameKind = it.birthday ? "warm" : (it.rare === "★4" ? "rainbow" : (it.rare === "★3" ? "gold" : ""));
+      if(frameKind){
         var fr = document.createElement("span");
-        fr.className = "cardFrame " + (it.rare === "★4" ? "rainbow" : "gold");
-        box.appendChild(fr);
+        fr.className = "cardFrame " + frameKind;
+        target.appendChild(fr);
       }
       var wrap = document.createElement("span");
       wrap.className = "rareStars";
@@ -1624,10 +1650,10 @@
       } else {
         var n = parseInt(String(it.rare).replace("★", ""), 10) || 0;
         var html = "";
-        for(var i = 0; i < n; i++) html += starSVG(mode === "after" ? RAINBOW_MUTED[i % RAINBOW_MUTED.length] : "#E9B949", big ? 16 : 11);
+        for(var i = 0; i < n; i++) html += rareStarSVG(mode, big ? 20 : 14);
         wrap.innerHTML = html;
       }
-      box.appendChild(wrap);
+      target.appendChild(wrap);
     }
     /* 属性アイコン（本家風のオリジナルSVG。テキストは出さず、絵の左上に小さく重ねる） */
     var ATTR_SVGS = {
@@ -1635,7 +1661,7 @@
       "クール": '<polygon points="24,7 39,33 9,33"/><polygon points="24,41 9,15 39,15"/>',
       "ピュア": '<path d="M24 42V25" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M24 25C24 16 17 11 7 11c0 10 7 15 17 14z"/><path d="M24 20c0-9 7-14 17-14 0 10-7 15-17 14z"/>',
       "ハッピー": '<path d="M24 39S9 28.5 9 18.5A8.5 8.5 0 0 1 24 13a8.5 8.5 0 0 1 15 5.5C39 28.5 24 39 24 39z"/>',
-      "ミステリアス": '<path d="M33 3a21 21 0 1 0 12 33A25 25 0 0 1 33 3z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>'
+      "ミステリアス": '<path fill-rule="evenodd" d="M24 3a21 21 0 1 0 0 42 21 21 0 0 0 0-42zm9.8 2.4a17.5 17.5 0 1 0 7 30A21.5 21.5 0 0 1 33.8 5.4z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>'
     };
     function addAttrBadge(box, it){
       if(!box || !it || !it.attr || it.attr === "未確認") return;
@@ -1674,7 +1700,7 @@
         case "mmj": return '<circle cx="17" cy="17" r="8.5"/><circle cx="31" cy="17" r="8.5"/><circle cx="17" cy="31" r="8.5"/><circle cx="31" cy="31" r="8.5"/><path d="M25 27q3 9-3 15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>';
         case "vbs": return '<rect x="13" y="13" width="22" height="22" transform="rotate(45 24 24)"/><polygon points="26.5,13 17,27 22.5,27 20.5,35 30,21.5 24.5,21.5" fill="' + color + '"/>';
         case "wx": return '<circle cx="7" cy="13" r="3.2"/><circle cx="24" cy="7" r="3.2"/><circle cx="41" cy="13" r="3.2"/><polygon points="7,35 7,17 16,25 24,11 32,25 41,17 41,35"/><rect x="7" y="37" width="34" height="4" rx="1.6"/>';
-        case "nigo": return '<path d="M33 3a21 21 0 1 0 12 33A25 25 0 0 1 33 3z"/><path d="M34 19l1.5 4.2 4.2 1.5-4.2 1.5L34 30.4l-1.5-4.2-4.2-1.5 4.2-1.5z"/>';
+        case "nigo": return '<rect x="5" y="8" width="38" height="27" rx="4"/><rect x="10" y="13" width="28" height="17" rx="2" fill="' + color + '"/><rect x="20.5" y="37" width="7" height="4"/><rect x="13" y="42.5" width="22" height="3.4" rx="1.7"/>';
         case "none": return '<path d="M24 4l4.6 15.4L44 24l-15.4 4.6L24 44l-4.6-15.4L4 24l15.4-4.6z"/>';
         default: return '<text x="24" y="32" text-anchor="middle" font-size="21" font-weight="900" fill="#fff">?</text>';
       }
