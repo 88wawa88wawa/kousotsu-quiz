@@ -25,6 +25,24 @@
           --gold:#fbbf24; --shadow:0 2px 10px rgba(0,0,0,.35);
         }
       }
+      :root[data-theme="dark"]{
+        --bg:#161c1a; --surface:#212a27; --surface2:#2a3531;
+        --ink:#e9efec; --ink-soft:#a7b8b0; --line:#3a4742; --teal:#2dd4bf; --teal-dark:#5eead4;
+        --amber:#fbbf24; --amber-bg:#3a2f14; --good:#4ade80; --good-bg:#173325; --bad:#f87171; --bad-bg:#3a1d1d;
+        --gold:#fbbf24; --shadow:0 2px 10px rgba(0,0,0,.35);
+      }
+      :root[data-theme="light"]{
+        --bg:#f4f6f3; --surface:#ffffff; --surface2:#eef3ee; --ink:#22302a; --ink-soft:#5a6b62;
+        --line:#d8e0d9; --teal:#0f766e; --teal-dark:#0b5a54; --amber:#d97706; --amber-bg:#fef3d8;
+        --good:#15803d; --good-bg:#e7f6ec; --bad:#b91c1c; --bad-bg:#fdecec;
+        --gold:#b45309; --shadow:0 2px 10px rgba(34,48,42,.08);
+      }
+      :root[data-theme="dark"] nav.tabs button[aria-selected="true"]{color:#0b1512}
+      :root[data-theme="dark"] .btn{color:#0b1512}
+      :root[data-theme="light"] nav.tabs button[aria-selected="true"]{color:#fff}
+      :root[data-theme="light"] .btn{color:#fff}
+      .topRow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+      .themeToggle{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:var(--shadow);margin-top:6px}
       *{box-sizing:border-box}
       body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;line-height:1.65}
       h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif}
@@ -261,11 +279,15 @@
       .bmRibbon[aria-pressed="true"]{background:var(--amber);opacity:1;height:44px}
       footer{color:var(--ink-soft);font-size:.82rem;text-align:center;margin-top:28px}
     </style>
+    <script>try{var _t=localStorage.getItem("quiz-theme");if(_t==="dark"||_t==="light")document.documentElement.setAttribute("data-theme",_t);}catch(e){}</script>
   </head>
   <body>
     <div class="wrap">
       <header class="top">
-        <h1>高卒認定クイズ</h1>
+        <div class="topRow">
+          <h1>高卒認定クイズ</h1>
+          <button id="themeToggleBtn" type="button" class="themeToggle">ダークモード</button>
+        </div>
         <p class="lead">小・中学校の復習から少しずつステップアップして、高卒認定試験レベルを目指す問題集です。あせらず、1問ずつで大丈夫です。</p>
         <div class="chips" aria-live="polite">
           <span class="chip">解いた問題 <b id="chipTotal">0</b> 問</span>
@@ -3914,7 +3936,25 @@
         .catch(function(){ showSync("サーバーから読み直せませんでした。この端末のバックアップを表示しています。", "ng"); });
     });
 
+    function currentTheme(){
+      var t = document.documentElement.getAttribute("data-theme");
+      if(t === "dark" || t === "light") return t;
+      return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    function refreshThemeBtn(){
+      var b = $("themeToggleBtn"); if(!b) return;
+      b.textContent = currentTheme() === "dark" ? "ライトモード" : "ダークモード";
+    }
+
     function initApp(){
+      refreshThemeBtn();
+      var themeBtn = $("themeToggleBtn");
+      if(themeBtn) themeBtn.addEventListener("click", function(){
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try{ localStorage.setItem("quiz-theme", next); }catch(e){}
+        refreshThemeBtn();
+      });
       // 共有リンク（#sbkey=...）から開いた場合は鍵を自動保存する
       var hashKey = parseHashKey();
       sbUrl = lsGet(LS_URL) || SB_DEFAULT_URL;
